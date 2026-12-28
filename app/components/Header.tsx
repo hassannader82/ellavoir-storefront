@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 
 import { useCart } from "~/lib/cart";
 import { CART_DRAWER_ID, SEARCH_DRAWER_ID, openDialogFromLinkClick } from "~/lib/cart-drawer";
@@ -7,7 +7,7 @@ import { NAV_LINKS } from "~/lib/nav";
 import type { StorefrontShop } from "~/lib/storefront-shop";
 
 import { EllavoirLogo } from "./EllavoirLogo";
-import { IconAccount, IconBag, IconSearch } from "./Icons";
+
 import { MobileNav, MobileNavTrigger } from "./MobileNav";
 
 
@@ -75,8 +75,6 @@ function useHideOnScroll() {
   return { hidden, scrolled };
 }
 
-const iconButton =
-  "header-icon focus-visible:outline-accent relative inline-flex h-11 w-11 cursor-pointer items-center justify-center focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2";
 
 export function Header({ shopInfo }: { shopInfo: StorefrontShop }) {
   const totalQuantity = useCart((state) => state.data.totalQuantity);
@@ -84,10 +82,12 @@ export function Header({ shopInfo }: { shopInfo: StorefrontShop }) {
   const loading = useCart((state) => state.loading);
   const cartCountAnnouncement = useCartCountAnnouncement(totalQuantity, loading);
   const { hidden, scrolled } = useHideOnScroll();
+  // Over the home page's photographs the bar is clear, with ivory type, until the reader scrolls.
+  const over = useLocation().pathname === "/" && !scrolled;
 
   return (
     <header
-      className={`site-header ${hidden ? "is-hidden" : ""} ${scrolled ? "is-scrolled" : ""}`}
+      className={`site-header ${hidden ? "is-hidden" : ""} ${scrolled ? "is-scrolled" : ""} ${over ? "is-over" : ""}`}
       data-header
     >
       <div className="site-header-inner" data-header-nav-group>
@@ -107,48 +107,40 @@ export function Header({ shopInfo }: { shopInfo: StorefrontShop }) {
         <Link
           to="/"
           aria-label={`${shopInfo.name} home`}
-          className="site-header-logo focus-visible:outline-accent text-on-surface focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4"
+          className="site-header-logo focus-visible:outline-accent focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4"
         >
           <EllavoirLogo className="h-[15px] w-auto md:h-[19px]" title={shopInfo.name} />
         </Link>
 
-        <div className="flex items-center justify-end gap-0 md:gap-1">
-          <span className="me-4 hidden lg:inline">
-            <Link to="/collections/all" className="nav-link">
-              Shop all
-            </Link>
-          </span>
+        <div className="flex items-center justify-end gap-5 md:gap-7">
           <Link
             to="/search"
-            className={iconButton}
-            aria-label="Search"
+            className="nav-link"
             aria-controls={SEARCH_DRAWER_ID}
             aria-haspopup="dialog"
             data-testid="search-trigger"
             onClick={(event) => openDialogFromLinkClick(event, SEARCH_DRAWER_ID)}
           >
-            <IconSearch />
+            Search
           </Link>
           <span className="hidden sm:inline">
-            <Link to="/account" className={iconButton} aria-label="Account">
-              <IconAccount />
+            <Link to="/account" className="nav-link">
+              Account
             </Link>
           </span>
           <Link
             to="/cart"
-            className={iconButton}
+            className="nav-link"
             aria-label={loading ? "Bag" : cartCountLabel(totalQuantity)}
             aria-controls={CART_DRAWER_ID}
             aria-haspopup="dialog"
             data-testid="cart-trigger"
             onClick={(event) => openDialogFromLinkClick(event, CART_DRAWER_ID)}
           >
-            <IconBag />
-            {!loading && totalQuantity > 0 ? (
-              <span className="bag-count" key={totalQuantity} aria-hidden="true">
-                {displayCount(totalQuantity)}
-              </span>
-            ) : null}
+            Bag
+            <span className="bag-count-text" key={totalQuantity}>
+              {!loading && totalQuantity > 0 ? `(${displayCount(totalQuantity)})` : ""}
+            </span>
           </Link>
           <span aria-live="polite" aria-atomic="true" className="sr-only">
             {cartCountAnnouncement}

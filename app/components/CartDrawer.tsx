@@ -81,9 +81,15 @@ type CartLineView = {
 export function CartLineItem({
   line,
   emptyCartFocusId,
+  featured = false,
+  justAdded = false,
 }: {
   line: CartLineView;
   emptyCartFocusId: string;
+  /** The only piece in the bag: shown large. */
+  featured?: boolean;
+  /** The piece just added: marked and shown first. */
+  justAdded?: boolean;
 }) {
   const { formProps, register } = useCartForm();
   const pendingLines = useCart((state) => state.pending.lines);
@@ -121,22 +127,27 @@ export function CartLineItem({
 
   return (
     <li
-      className={`flex gap-3 py-4 transition-opacity ${pending ? "opacity-60" : ""}`}
+      className={`bag-line ${featured ? "is-featured" : ""} ${justAdded ? "is-new" : ""} transition-opacity ${pending ? "opacity-60" : ""}`}
       data-testid="cart-line"
       {...(pending ? { "aria-busy": "true" } : {})}
     >
-      <div className="bg-surface-secondary h-24 w-20 shrink-0 overflow-hidden">
+      {justAdded ? (
+        <p className="bag-added">
+          <IconCheck /> {featured ? "Added to your bag" : "Just added"}
+        </p>
+      ) : null}
+      <div className="bag-line-photo">
         {merchandise?.image ? (
           <img
-            src={merchandise.image.url}
+            src={`${merchandise.image.url}${merchandise.image.url.includes("?") ? "&" : "?"}width=${featured ? 900 : 300}`}
             alt={merchandise.image.altText ?? product?.title ?? merchandise.title ?? ""}
             className="h-full w-full object-cover"
             loading="lazy"
           />
         ) : null}
       </div>
-      <div className="min-w-0 flex-1">
-        <p className="font-heading text-on-surface text-[1.2rem] leading-tight">
+      <div className="bag-line-body">
+        <p className="font-heading text-on-surface text-[1.3rem] leading-tight">
           {product?.handle ? (
             <Link to={`/products/${product.handle}`} className="text-on-surface no-underline">
               {product.title ?? merchandise?.title ?? "Product"}
@@ -264,30 +275,6 @@ function useFeaturedLine(lines: LineLike[]) {
   return lines.find((line) => (line.merchandise?.id ?? line.id) === key) ?? null;
 }
 
-function FeaturedPiece({ line }: { line: LineLike }) {
-  const merchandise = line.merchandise;
-  const product = merchandise?.product;
-  const title = product?.title ?? merchandise?.title ?? "Your piece";
-  return (
-    <div className="bag-featured" key={line.merchandise?.id ?? line.id}>
-      <p className="bag-added">
-        <IconCheck /> Added to your bag
-      </p>
-      <div className="bag-featured-frame">
-        {merchandise?.image ? (
-          <img src={`${merchandise.image.url}${merchandise.image.url.includes("?") ? "&" : "?"}width=900`} alt={merchandise.image.altText ?? title} />
-        ) : null}
-      </div>
-      <div className="mt-4 flex items-baseline justify-between gap-4">
-        <p className="font-heading text-[1.6rem] leading-tight">
-          {product?.handle ? <Link to={`/products/${product.handle}`}>{title}</Link> : title}
-        </p>
-        <p className="shrink-0">{formatPrice(line.cost.totalAmount)}</p>
-      </div>
-    </div>
-  );
-}
-
 function CartLines() {
   const loading = useCart((state) => state.loading);
   const lines = useCart((state) => state.data.lines.nodes) as LineLike[];
@@ -314,14 +301,21 @@ function CartLines() {
     );
   }
 
-  // A change made during the first load shows before the rest of the cart arrives.
+  // The piece just added comes first; a single piece is shown large.
+  const ordered = featured ? [featured, ...lines.filter((line) => line.id !== featured.id)] : lines;
+  const single = lines.length === 1;
+
   return (
     <>
-      {featured ? <FeaturedPiece line={featured} /> : null}
-      {featured ? <h3 className="bag-subhead">In your bag</h3> : null}
-      <ul role="list" className="grid gap-2">
-        {lines.map((line) => (
-          <CartLineItem key={line.id} line={line} emptyCartFocusId="cart-drawer-title" />
+      <ul role="list" className="bag-lines">
+        {ordered.map((line) => (
+          <CartLineItem
+            key={line.id}
+            line={line}
+            emptyCartFocusId="cart-drawer-title"
+            featured={single}
+            justAdded={featured?.id === line.id}
+          />
         ))}
       </ul>
       {loading ? (

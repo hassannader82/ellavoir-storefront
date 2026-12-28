@@ -5,7 +5,7 @@ import type { loader as rootLoader } from "~/root";
 
 import { IconLock } from "./Icons";
 
-const CARDS = ["Visa", "Mastercard"] as const;
+const CARDS = ["Visa", "Mastercard", "American Express", "Discover"] as const;
 
 /**
  * The ways to pay, shown as Shopify's official payment marks set on quiet tiles:
@@ -14,9 +14,11 @@ const CARDS = ["Visa", "Mastercard"] as const;
 export function PaymentMarks({
   className = "",
   tone = "light",
+  note = true,
 }: {
   className?: string;
   tone?: "light" | "dark";
+  note?: boolean;
 }) {
   const root = useRouteLoaderData<typeof rootLoader>("root");
   const reported = root?.shopInfo.paymentMethods ?? [];
@@ -39,6 +41,7 @@ export function PaymentMarks({
           ) : null;
         })}
       </ul>
+      {note ? <span className="pay-note">Cards accepted through PayPal</span> : null}
     </div>
   );
 }
