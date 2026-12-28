@@ -2047,15 +2047,15 @@ html:not(.intro-seen) .sheen {
 
 /* Editorial band ---------------------------------------------------------------- */
 .home > section.band {
-  padding: clamp(2.5rem, 5vw, 4rem) 0;
+  padding: clamp(1.1rem, 2vw, 1.5rem) 0;
   overflow: hidden;
-  background: var(--color-on-surface);
+  background: var(--color-espresso);
   color: var(--color-champagne);
 }
 .band-track {
   display: flex;
   width: max-content;
-  animation: film 55s linear infinite;
+  animation: film 80s linear infinite;
 }
 .band-row {
   display: flex;
@@ -2068,18 +2068,18 @@ html:not(.intro-seen) .sheen {
 }
 .band-row em {
   font-family: var(--font-heading);
-  font-size: clamp(3.25rem, 2rem + 5vw, 7.5rem);
+  font-size: clamp(1.35rem, 1rem + 1.2vw, 2rem);
   font-weight: 400;
   font-style: italic;
   line-height: 1;
+  letter-spacing: 0.01em;
 }
 .band-row > span:nth-child(even) em {
-  color: transparent;
-  -webkit-text-stroke: 1px var(--color-champagne);
+  opacity: 0.55;
 }
 .band-gem {
-  width: clamp(1.25rem, 2vw, 1.75rem);
-  margin-inline: clamp(1.5rem, 3vw, 3rem);
+  width: 0.6rem;
+  margin-inline: clamp(1.5rem, 3vw, 2.75rem);
   fill: var(--color-accent);
 }
 @media (prefers-reduced-motion: reduce) {
