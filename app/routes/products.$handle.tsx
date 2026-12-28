@@ -160,7 +160,7 @@ function leadSentence(text: string) {
   const clean = text.replace(/\s+/g, " ").replace(/^description\s*/i, "").trim();
   const end = clean.search(/[.!?](\s|$)/);
   const first = end > 20 ? clean.slice(0, end + 1) : clean;
-  return first.length > 200 ? `${first.slice(0, first.lastIndexOf(" ", 197))}…` : first;
+  return first.length > 150 ? `${first.slice(0, first.lastIndexOf(" ", 147))}…` : first;
 }
 
 export const loader = withStorefrontRateLimit(
@@ -454,6 +454,10 @@ function VariantOptions({ product }: { product: ProductData }) {
   const swatches = useMemo(() => buildSwatchLookup(product), [product]);
   const location = useLocation();
   const baseParams = useMemo(() => new URLSearchParams(location.search), [location.search]);
+  // A piece with a single variant has nothing to choose: Shopify names it "Default Title".
+  const onlyDefault =
+    product.options.length === 1 && product.options[0]?.optionValues.length === 1;
+  if (onlyDefault) return null;
 
   return (
     <div className="swatch-buttons space-y-4">
