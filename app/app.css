@@ -1718,3 +1718,261 @@ body:has(.drawer-left[open]) {
 .bag-footer .mt-5 {
   margin-top: 0.9rem;
 }
+
+/* ═══ Signature ═════════════════════════════════════════════════════════ */
+
+/* Opening ritual -------------------------------------------------------------- */
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: var(--color-surface);
+  pointer-events: none;
+  animation: intro-lift 1100ms 1900ms cubic-bezier(0.77, 0, 0.18, 1) forwards;
+}
+.intro-seen .intro {
+  display: none;
+}
+.intro-mark {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  animation: intro-fade 700ms 1700ms ease forwards;
+}
+.intro-diamond {
+  width: 4.5rem;
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+.intro-diamond path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw-in 1100ms cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+.intro-diamond path:nth-child(2) { animation-delay: 250ms; }
+.intro-diamond path:nth-child(3) { animation-delay: 400ms; }
+.intro-diamond path:nth-child(4) { animation-delay: 550ms; }
+.intro-word {
+  height: 1.35rem;
+  width: auto;
+  color: var(--color-on-surface);
+  opacity: 0;
+  letter-spacing: 0.3em;
+  animation: intro-word 900ms 700ms var(--ease-out) forwards;
+}
+@keyframes intro-word {
+  from { opacity: 0; transform: translateY(10px); filter: blur(4px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes intro-fade {
+  to { opacity: 0; transform: translateY(-12px); }
+}
+@keyframes intro-lift {
+  to { transform: translateY(-100%); visibility: hidden; }
+}
+
+/* Hero headline: lines rise from a mask, then a gold light passes once ---------- */
+.hero-title .line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+}
+.hero-title .line > span {
+  display: inline-block;
+  transform: translateY(110%);
+  animation: line-up 1300ms cubic-bezier(0.19, 1, 0.22, 1) forwards;
+  animation-delay: 0.25s;
+}
+.hero-title .line + .line > span {
+  animation-delay: 0.4s;
+}
+html:not(.intro-seen) .hero-title .line > span {
+  animation-delay: 2.5s;
+}
+html:not(.intro-seen) .hero-title .line + .line > span {
+  animation-delay: 2.65s;
+}
+@keyframes line-up {
+  to { transform: none; }
+}
+.sheen {
+  background: linear-gradient(
+      100deg,
+      currentColor 0%,
+      currentColor 40%,
+      #f3dfb4 50%,
+      currentColor 60%,
+      currentColor 100%
+    )
+    0 0 / 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation:
+    line-up 1300ms cubic-bezier(0.19, 1, 0.22, 1) forwards,
+    sheen 2600ms 1.6s ease-in-out forwards;
+}
+html:not(.intro-seen) .sheen {
+  animation-delay: 2.65s, 3.9s;
+}
+@keyframes sheen {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-title .line > span,
+  .sheen {
+    animation: none;
+    transform: none;
+  }
+}
+
+/* The gold ring that follows the pointer --------------------------------------- */
+.cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 90;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.cursor-ring::before {
+  content: attr(data-label);
+  position: absolute;
+  left: -14px;
+  top: -14px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--color-accent);
+  border-radius: 999px;
+  color: transparent;
+  font-size: 0.6rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  opacity: 0;
+  transition:
+    width 450ms var(--ease-out),
+    height 450ms var(--ease-out),
+    left 450ms var(--ease-out),
+    top 450ms var(--ease-out),
+    background-color 450ms,
+    color 300ms,
+    opacity 300ms;
+}
+.cursor-ring.is-live::before {
+  opacity: 1;
+}
+.cursor-ring.is-view::before {
+  left: -44px;
+  top: -44px;
+  width: 88px;
+  height: 88px;
+  border-color: transparent;
+  background: rgb(250 248 244 / 0.9);
+  color: var(--color-on-surface);
+  backdrop-filter: blur(2px);
+}
+
+/* Glint: light passes over the jewel ---------------------------------------- */
+.luxe-media::after,
+.cat-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 35%,
+    rgb(255 248 230 / 0.45) 50%,
+    transparent 65%
+  );
+  transform: translateX(-120%);
+}
+.cat-frame {
+  position: relative;
+}
+.luxe-card:hover .luxe-media::after,
+.cat-tile:hover .cat-frame::after {
+  transform: translateX(120%);
+  transition: transform 1300ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.luxe-quick-form {
+  z-index: 2;
+}
+
+/* Editorial band ---------------------------------------------------------------- */
+.home > section.band {
+  padding: clamp(2.5rem, 5vw, 4rem) 0;
+  overflow: hidden;
+  background: var(--color-on-surface);
+  color: var(--color-champagne);
+}
+.band-track {
+  display: flex;
+  width: max-content;
+  animation: film 55s linear infinite;
+}
+.band-row {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.band-row > span {
+  display: inline-flex;
+  align-items: center;
+}
+.band-row em {
+  font-family: var(--font-heading);
+  font-size: clamp(3.25rem, 2rem + 5vw, 7.5rem);
+  font-weight: 400;
+  font-style: italic;
+  line-height: 1;
+}
+.band-row > span:nth-child(even) em {
+  color: transparent;
+  -webkit-text-stroke: 1px var(--color-champagne);
+}
+.band-gem {
+  width: clamp(1.25rem, 2vw, 1.75rem);
+  margin-inline: clamp(1.5rem, 3vw, 3rem);
+  fill: var(--color-accent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .band-track {
+    animation: none;
+  }
+}
+
+/* Product zoom --------------------------------------------------------------- */
+[data-zoom] img {
+  transition: transform 500ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-zoom]:hover img {
+    transform: scale(1.8);
+  }
+}
+
+/* Page transition -------------------------------------------------------------- */
+.page-enter {
+  animation: page-in 700ms var(--ease-out);
+}
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-enter {
+    animation: none;
+  }
+}

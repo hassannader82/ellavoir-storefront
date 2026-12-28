@@ -52,7 +52,7 @@ export function LuxeCard({
 
   return (
     <article className="luxe-card" style={{ ["--i" as string]: index }}>
-      <div className="luxe-media">
+      <div className="luxe-media" data-cursor="View">
         <Link to={`/products/${piece.handle}`} className="luxe-media-link" tabIndex={-1} aria-hidden="true">
           {still ? (
             <img

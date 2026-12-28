@@ -13,6 +13,7 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
+  useLocation,
   useNavigate,
   useRouteLoaderData,
 } from "react-router";
@@ -22,6 +23,8 @@ import { AnnouncementBar } from "~/components/AnnouncementBar";
 import { CartDrawer } from "~/components/CartDrawer";
 import { Footer } from "~/components/Footer";
 import { Header } from "~/components/Header";
+import { Intro, INTRO_SCRIPT } from "~/components/Intro";
+import { Signature } from "~/components/Signature";
 import { SearchDrawer } from "~/components/SearchDrawer";
 import { CartProvider } from "~/lib/cart";
 import { cartHandlers } from "~/lib/cart-handlers";
@@ -120,10 +123,11 @@ export function Layout({ children }: { children: ReactNode }) {
   const rootData = useRouteLoaderData<typeof loader>("root");
 
   return (
-    <html lang={rootData ? getHtmlLang(rootData.locale.language) : "en"}>
+    <html lang={rootData ? getHtmlLang(rootData.locale.language) : "en"} suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
         {rootData ? (
           <ShopifyScripts
             nonce={nonce}
@@ -158,6 +162,7 @@ export default function App({ loaderData }: Route.ComponentProps) {
   // Only /cart reads the cart on the server, so other routes don't mark their responses as
   // personalized. Everywhere else the provider loads the cart in the browser.
   const cartRoute = useRouteLoaderData<typeof cartLoader>("routes/cart");
+  const location = useLocation();
   useReveal();
 
   return (
@@ -167,9 +172,13 @@ export default function App({ loaderData }: Route.ComponentProps) {
       <CartProvider initialData={cartRoute?.cartData}>
         <PageViewedTracker />
         <CartAnalyticsTracker />
+        <Intro />
         <AnnouncementBar />
         <Header shopInfo={loaderData.shopInfo} />
-        <Outlet />
+        <div key={location.pathname} className="page-enter flex flex-1 flex-col">
+          <Outlet />
+        </div>
+        <Signature />
         <Footer shopInfo={loaderData.shopInfo} />
         <CartDrawer />
         <SearchDrawer />

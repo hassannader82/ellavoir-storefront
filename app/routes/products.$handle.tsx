@@ -330,7 +330,7 @@ function ProductGallery({
               aria-label={`Slide ${index + 1} of ${images.length}`}
               className="w-full shrink-0 snap-center contain-paint md:w-auto md:shrink"
             >
-              <div className="bg-surface-secondary aspect-square overflow-hidden">
+              <div className="bg-surface-secondary aspect-square overflow-hidden" data-zoom data-cursor="Zoom">
                 <img
                   src={image.url}
                   alt={image.altText ?? product.title}

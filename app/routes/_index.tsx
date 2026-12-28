@@ -147,7 +147,12 @@ function Hero({ pieces }: { pieces: Piece[] }) {
         <div className="hero-copy" data-reveal>
           <p className="caps">Ellavoir · Fine fashion jewelry</p>
           <h1 id="hero-title" className="hero-title">
-            Jewelry made to be worn every day
+            <span className="line">
+              <span>Jewelry made to</span>
+            </span>{" "}
+            <span className="line">
+              <span className="sheen">be worn every day</span>
+            </span>
           </h1>
           <p className="hero-sub">
             Gold-tone pieces and baroque pearls from $39. Free tracked shipping over $50.
@@ -238,7 +243,7 @@ function Categories({ pieces }: { pieces: Piece[] }) {
           const found = pick(pieces, tile.pick);
           return (
             <li key={tile.to}>
-              <Link to={tile.to} className="cat-tile">
+              <Link to={tile.to} className="cat-tile" data-cursor="Discover">
                 <span className="cat-frame">
                   {found ? (
                     <img
@@ -259,6 +264,31 @@ function Categories({ pieces }: { pieces: Piece[] }) {
           );
         })}
       </ul>
+    </section>
+  );
+}
+
+/* ─── 3b. An editorial band: the house's words, drifting ── */
+
+const BAND = ["Gold", "Pearl", "Ella", "Voir", "Worn every day"];
+
+function Band() {
+  return (
+    <section aria-label="Ellavoir" className="band">
+      <div className="band-track" aria-hidden="true">
+        {[0, 1].map((copy) => (
+          <p key={copy} className="band-row">
+            {BAND.map((word) => (
+              <span key={`${copy}-${word}`}>
+                <em>{word}</em>
+                <svg viewBox="0 0 64 48" className="band-gem">
+                  <path d="M17 2 H47 L62 14 L32 46 L2 14 Z" />
+                </svg>
+              </span>
+            ))}
+          </p>
+        ))}
+      </div>
     </section>
   );
 }
@@ -365,6 +395,7 @@ function Filmstrip({ pieces }: { pieces: Piece[] }) {
                 <Link
                   to={`/products/${piece.handle}`}
                   className="filmstrip-frame"
+                  data-cursor="View"
                   tabIndex={copy === 1 ? -1 : undefined}
                 >
                   <img
@@ -611,6 +642,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       <TrustStrip />
       <Categories pieces={pieces} />
       <Collection pieces={pieces} />
+      <Band />
       <Edit pieces={pieces} />
       <Filmstrip pieces={pieces} />
       <House pieces={pieces} />
