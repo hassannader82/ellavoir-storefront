@@ -8,12 +8,13 @@ import {
   withStorefrontRateLimit,
   type SelectedOption,
 } from "@shopify/hydrogen";
-import { ProductView, ShopPayButton } from "@shopify/hydrogen/react";
+import { ProductView } from "@shopify/hydrogen/react";
 import { useEffect, useMemo, useState, type MouseEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 
 import { ProductCard, PRODUCT_CARD_FRAGMENT } from "~/components/ProductCard";
 import { openCartDrawer } from "~/lib/cart-drawer";
+import { PaymentMarks } from "~/components/PaymentMarks";
 import { formatPrice, salePercent } from "~/lib/money";
 import { ProductProvider, useProductForm } from "~/lib/product";
 import { storefrontClientContext } from "~/lib/storefront";
@@ -140,15 +141,26 @@ const PRODUCT_QUERY = gql(
   [PRODUCT_VARIANT_FRAGMENT, PRODUCT_CARD_FRAGMENT],
 );
 
-export function meta({ matches }: Route.MetaArgs) {
+export function meta({ matches, loaderData }: Route.MetaArgs) {
   const shopName = getShopNameFromRootMatch(matches[0]);
+  const product = loaderData?.product;
   return [
-    { title: formatPageTitle("Product", shopName) },
+    { title: formatPageTitle(product?.title ?? "Product", shopName) },
     {
       name: "description",
-      content: `Shop the ${shopName} product detail page.`,
+      content: product?.description
+        ? leadSentence(product.description)
+        : `Fine fashion jewelry by ${shopName}.`,
     },
   ];
+}
+
+/** The first sentence of a description, without the supplier's "Description" heading. */
+function leadSentence(text: string) {
+  const clean = text.replace(/\s+/g, " ").replace(/^description\s*/i, "").trim();
+  const end = clean.search(/[.!?](\s|$)/);
+  const first = end > 20 ? clean.slice(0, end + 1) : clean;
+  return first.length > 200 ? `${first.slice(0, first.lastIndexOf(" ", 197))}…` : first;
 }
 
 export const loader = withStorefrontRateLimit(
@@ -635,7 +647,7 @@ function AddToCart({
 }) {
   const { options, register, formProps, errors, pending } = useProductForm();
   const addable = canAddToCart(product, options);
-  const buttonText = addable ? "Add to cart" : selectedVariant ? "Sold out" : "Select options";
+  const buttonText = addable ? "Add to bag" : selectedVariant ? "Sold out" : "Select options";
 
   return (
     <>
@@ -646,23 +658,14 @@ function AddToCart({
         <input type="hidden" {...register("merchandiseId", {})} />
         <button
           {...register("addToCart", {})}
-          className="rounded-button button-primary focus-visible:outline-accent inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 px-3 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50 motion-safe:transition-[color,background-color,border-color,transform] motion-safe:active:scale-[0.97]"
+          className="btn btn-ink h-14 w-full disabled:cursor-not-allowed disabled:opacity-50"
           disabled={!addable || pending}
           data-testid="add-to-cart"
         >
           {buttonText}
         </button>
       </form>
-      {selectedVariant ? (
-        <div className="mt-3">
-          <ShopPayButton
-            variants={[{ id: selectedVariant.id, quantity }]}
-            disabled={!addable || pending}
-            width="100%"
-            borderRadius="8px"
-          />
-        </div>
-      ) : null}
+
       {[...errors.userErrors, ...errors.warnings, ...errors.networkErrors].length ? (
         <div className="mt-3 grid gap-1 text-sm" role="alert">
           {errors.userErrors.map((error) => (
@@ -707,9 +710,9 @@ function ProductInfo({
       <span className="sr-only" aria-live="polite" id="inventory-status" />
 
       {product.description ? (
-        <div className="type-body-sm text-on-surface-secondary leading-relaxed">
-          {product.description}
-        </div>
+        <p className="font-heading text-on-surface text-[1.35rem] leading-snug italic">
+          {leadSentence(product.description)}
+        </p>
       ) : null}
 
       <div data-product-form>
@@ -722,6 +725,13 @@ function ProductInfo({
           selectedVariant={selectedVariant}
         />
       </div>
+
+      <ul role="list" className="product-promise">
+        <li>Free tracked shipping on orders over $50</li>
+        <li>Delivered in 5–10 business days</li>
+        <li>Packed in the Ellavoir box, ready to give</li>
+      </ul>
+      <PaymentMarks />
 
       <h2 className="sr-only">Product details</h2>
       <details className="group border-border border-t border-b" name="product-details" open>

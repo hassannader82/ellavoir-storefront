@@ -1435,3 +1435,19 @@ body:has(.drawer-left[open]) {
   color: rgb(216 199 168 / 0.8);
   box-shadow: inset 0 1px 0 rgb(216 199 168 / 0.15);
 }
+
+/* Product page -------------------------------------------------------------- */
+.product-promise {
+  display: grid;
+  gap: 0.45rem;
+  padding: 1.25rem 1.25rem;
+  background: var(--color-surface-secondary);
+  font-size: 0.95rem;
+}
+.product-promise li::before {
+  content: "◆";
+  margin-right: 0.6rem;
+  font-size: 0.55rem;
+  vertical-align: 0.2em;
+  color: var(--color-accent);
+}
