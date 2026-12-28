@@ -36,7 +36,7 @@ export function MobileNav() {
           <nav aria-label="Mobile navigation">
             <ul role="list" className="flex flex-col">
               {NAV_LINKS.map((item) => (
-                <li key={item.to} className="border-border border-b">
+                <li key={item.to}>
                   <Link
                     to={item.to}
                     className="font-heading text-on-surface flex min-h-14 items-center text-2xl font-normal no-underline hover:opacity-70 motion-safe:transition-opacity"

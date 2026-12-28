@@ -39,3 +39,7 @@ jobs:
         run: npx shopify hydrogen deploy
         env:
           SHOPIFY_HYDROGEN_DEPLOYMENT_TOKEN: ${{ secrets.OXYGEN_DEPLOYMENT_TOKEN_1000189452 }}
+
+      - name: Show deployment URL
+        if: always()
+        run: cat h2_deploy_log.json || true

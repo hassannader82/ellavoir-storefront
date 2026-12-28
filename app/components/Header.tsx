@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 
 import { useCart } from "~/lib/cart";
 import { CART_DRAWER_ID, SEARCH_DRAWER_ID, openDialogFromLinkClick } from "~/lib/cart-drawer";
@@ -51,11 +51,13 @@ export function Header({ shopInfo }: { shopInfo: StorefrontShop }) {
   // During the first load the count covers only changes made so far, so show none.
   const loading = useCart((state) => state.loading);
   const cartCountAnnouncement = useCartCountAnnouncement(totalQuantity, loading);
+  // On the home page the name itself is the monument, so the bar carries no logo.
+  const isHome = useLocation().pathname === "/";
 
   return (
-    <header className="border-border bg-surface sticky top-0 z-40 border-b">
+    <header className="bg-surface sticky top-0 z-40">
       <div
-        className="max-w-page px-margin mx-auto flex h-[72px] w-full items-center justify-between"
+        className="max-w-page px-margin mx-auto flex h-16 w-full items-center justify-between"
         data-header-nav-group
       >
         <div className="flex min-w-0 flex-1 items-center gap-2 pe-3 md:max-w-60 md:flex-none md:pe-0">
@@ -67,7 +69,11 @@ export function Header({ shopInfo }: { shopInfo: StorefrontShop }) {
             aria-label={`${shopInfo.name} home`}
             className="text-on-surface focus-visible:outline-accent inline-flex min-w-0 items-center rounded-sm no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
           >
-            <EllavoirLogo className="h-[18px] w-auto md:h-[22px]" title={shopInfo.name} />
+            {isHome ? (
+              <span className="text-[0.95rem]">Ellavoir</span>
+            ) : (
+              <EllavoirLogo className="h-[16px] w-auto md:h-[20px]" title={shopInfo.name} />
+            )}
           </Link>
         </div>
 
@@ -80,7 +86,7 @@ export function Header({ shopInfo }: { shopInfo: StorefrontShop }) {
             <Link
               key={item.to}
               to={item.to}
-              className="text-on-surface focus-visible:outline-accent shrink-0 rounded-sm text-[0.72rem] font-normal tracking-[0.22em] whitespace-nowrap uppercase no-underline hover:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition-opacity"
+              className="text-on-surface focus-visible:outline-accent shrink-0 rounded-sm text-[0.95rem] font-normal whitespace-nowrap no-underline decoration-1 underline-offset-[6px] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
             >
               {item.label}
             </Link>

@@ -1,340 +1,571 @@
 import { gql, withStorefrontRateLimit } from "@shopify/hydrogen";
+import { useState } from "react";
 import { Link } from "react-router";
 
-import { ProductCard, PRODUCT_CARD_FRAGMENT, type ProductCardData } from "~/components/ProductCard";
+import { EllavoirLogo } from "~/components/EllavoirLogo";
+import { useCartForm } from "~/lib/cart";
+import { openCartDrawer } from "~/lib/cart-drawer";
+import {
+  ABOUT_PICK,
+  CATEGORY_ORDER,
+  HERO_PANELS,
+  MATERIALS,
+  materialOf,
+  type EditorialPick,
+} from "~/lib/editorial";
+import { formatPrice } from "~/lib/money";
+import { NAV_LINKS } from "~/lib/nav";
 import { storefrontClientContext } from "~/lib/storefront";
 import { getShopNameFromRootMatch } from "~/lib/storefront-shop";
 
 import type { Route } from "./+types/_index";
 
-const CATEGORY_FRAGMENT = gql(`
-  fragment HomeCategory on Collection {
-    handle
-    title
-    image {
-      url
-      altText
-    }
-    products(first: 1) {
+const HOME_QUERY = gql(`
+  query Home($country: CountryCode, $language: LanguageCode)
+  @inContext(country: $country, language: $language) {
+    products(first: 60, sortKey: BEST_SELLING) {
       nodes {
-        featuredImage {
-          url
-          altText
+        id
+        handle
+        title
+        productType
+        description
+        availableForSale
+        images(first: 6) {
+          nodes {
+            url
+            altText
+          }
+        }
+        priceRange {
+          minVariantPrice {
+            amount
+            currencyCode
+          }
+        }
+        selectedOrFirstAvailableVariant {
+          id
+          availableForSale
         }
       }
     }
   }
 `);
 
-const HOME_QUERY = gql(
-  `
-    query Home($country: CountryCode, $language: LanguageCode)
-    @inContext(country: $country, language: $language) {
-      bestsellers: products(first: 8, sortKey: BEST_SELLING) {
-        nodes {
-          ...ProductCard
-        }
-      }
-      heroProducts: products(first: 2, sortKey: BEST_SELLING) {
-        nodes {
-          title
-          handle
-          featuredImage {
-            url
-            altText
-          }
-        }
-      }
-      necklaces: collection(handle: "necklaces") {
-        ...HomeCategory
-      }
-      earrings: collection(handle: "earrings") {
-        ...HomeCategory
-      }
-      rings: collection(handle: "rings") {
-        ...HomeCategory
-      }
-      bracelets: collection(handle: "bracelets") {
-        ...HomeCategory
-      }
-    }
-  `,
-  [PRODUCT_CARD_FRAGMENT, CATEGORY_FRAGMENT],
-);
-
 export function meta({ matches }: Route.MetaArgs) {
   const shopName = getShopNameFromRootMatch(matches[0]);
   return [
-    { title: `${shopName} — Fine Fashion Jewelry` },
+    { title: `${shopName} — Gold and pearl jewelry, made to be worn every day` },
     {
       name: "description",
       content:
-        "Ellavoir designs refined gold-tone and pearl jewelry for every day. Necklaces, earrings, rings and bracelets with free tracked shipping on orders over $50.",
+        "Ellavoir designs gold-tone and baroque pearl jewelry: necklaces, earrings, rings and bracelets from $39, with free tracked shipping on orders over $50.",
     },
   ];
 }
 
-type CategoryTile = {
-  label: string;
-  to: string;
-  image: { url: string; altText: string | null } | null;
+type Img = { url: string; altText: string | null };
+type Money = { amount: string; currencyCode: string };
+type Piece = {
+  id: string;
+  handle: string;
+  title: string;
+  type: string;
+  material: string;
+  description: string;
+  images: Img[];
+  price: Money;
+  variantId: string | null;
+  available: boolean;
 };
-
-const CATEGORY_LABELS = [
-  ["necklaces", "Necklaces"],
-  ["earrings", "Earrings"],
-  ["rings", "Rings"],
-  ["bracelets", "Bracelets"],
-] as const;
 
 export const loader = withStorefrontRateLimit(async ({ context }: Route.LoaderArgs) => {
   const storefrontClient = context.get(storefrontClientContext);
   const { data } = await storefrontClient.graphql(HOME_QUERY);
-
-  const categories: CategoryTile[] = CATEGORY_LABELS.map(([handle, label]) => {
-    const collection = data?.[handle] ?? null;
-    return {
-      label,
-      to: `/collections/${handle}`,
-      image: collection?.image ?? collection?.products.nodes[0]?.featuredImage ?? null,
-    };
-  });
-
-  return {
-    bestsellers: (data?.bestsellers.nodes ?? []) as ProductCardData[],
-    heroProducts: data?.heroProducts.nodes ?? [],
-    categories,
-  };
+  const pieces: Piece[] = (data?.products.nodes ?? []).map((node) => ({
+    id: node.id,
+    handle: node.handle,
+    title: node.title,
+    type: node.productType,
+    material: materialOf(node.title),
+    description: firstSentences(node.description, 220),
+    images: node.images.nodes.map((image) => ({ url: image.url, altText: image.altText ?? null })),
+    price: node.priceRange.minVariantPrice as Money,
+    variantId: node.selectedOrFirstAvailableVariant?.id ?? null,
+    available: Boolean(
+      node.availableForSale && node.selectedOrFirstAvailableVariant?.availableForSale,
+    ),
+  }));
+  return { pieces };
 });
 
-function DiamondMark({ className }: { className?: string }) {
+function firstSentences(text: string, max: number) {
+  const clean = text.replace(/\s+/g, " ").trim();
+  if (clean.length <= max) return clean;
+  const cut = clean.slice(0, max);
+  const stop = cut.lastIndexOf(". ");
+  return stop > 60 ? cut.slice(0, stop + 1) : `${cut.slice(0, cut.lastIndexOf(" "))}…`;
+}
+
+function sized(url: string, width: number) {
+  return `${url}${url.includes("?") ? "&" : "?"}width=${width}`;
+}
+
+function pick(pieces: Piece[], p: EditorialPick): { piece: Piece; image: Img } | null {
+  const piece = pieces.find((item) => item.handle === p.handle);
+  if (!piece) return null;
+  const image = piece.images[p.image] ?? piece.images[piece.images.length - 1];
+  return image ? { piece, image } : null;
+}
+
+function Arrow() {
   return (
-    <svg viewBox="5700 -1520 2020 1560" aria-hidden="true" className={className}>
-      <polygon
-        points="6268.5,-1465.9 7154.9,-1465.9 7666.3,-1090.9 6711.7,0.0 5757.2,-1090.9"
-        fill="currentColor"
-      />
-      <g fill="none" stroke="var(--logo-cut, var(--color-surface))" strokeWidth="40.9" strokeLinejoin="round">
-        <polyline points="5757.2,-1090.9 7666.3,-1090.9" />
-        <polyline points="6268.5,-1465.9 6439.0,-1090.9 6711.7,-1465.9 6984.5,-1090.9 7154.9,-1465.9" />
-        <polyline points="6439.0,-1090.9 6711.7,0.0 6984.5,-1090.9" />
-      </g>
-    </svg>
+    <span className="arrow" aria-hidden="true">
+      →
+    </span>
   );
 }
 
-const primaryCta =
-  "button-primary focus-visible:outline-accent inline-flex h-12 items-center justify-center px-8 no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition-colors";
-const outlineCta =
-  "button-outline focus-visible:outline-accent inline-flex h-12 items-center justify-center border px-8 no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition-colors";
+/* ─── 1. The monument: the name split to two corners, the pieces passing between ── */
 
-function Hero({ products }: { products: { title: string; handle: string; featuredImage: { url: string; altText: string | null } | null }[] }) {
-  const [main, second] = products;
+function Monument({ pieces }: { pieces: Piece[] }) {
+  const panels = HERO_PANELS.map((panel) => ({ ...panel, found: pick(pieces, panel.pick) }));
+
   return (
-    <section aria-labelledby="hero-heading" className="border-border border-b">
-      <div className="max-w-page px-margin mx-auto grid items-stretch gap-10 py-12 md:grid-cols-[1.05fr_1fr] md:gap-16 md:py-20">
-        <div className="flex flex-col justify-center">
-          <p className="eyebrow text-accent">Fine fashion jewelry</p>
-          <h1 id="hero-heading" className="type-display mt-5 max-w-xl">
-            Quiet luxury,
-            <br />
-            <em className="italic">made to be worn</em> every day.
-          </h1>
-          <p className="type-body text-on-surface-secondary mt-6 max-w-md">
-            Gold-tone pieces, baroque pearls and polished stones — designed in small edits and
-            delivered in signature Ellavoir packaging.
-          </p>
-          <div className="mt-9 flex flex-wrap gap-3">
-            <Link to="/collections/all" className={primaryCta}>
-              Shop the collection
-            </Link>
-            <Link to="/collections/necklaces" className={outlineCta}>
-              Necklaces
-            </Link>
-          </div>
-        </div>
+    <section aria-labelledby="home-title" className="monument">
+      <h1 id="home-title" className="sr-only">
+        Ellavoir: gold and pearl jewelry, made to be worn every day
+      </h1>
+      {/* The two halves of the name stay pinned to opposite corners while the panels pass. */}
+      <div className="monument-pin" aria-hidden="true">
+        <EllavoirLogo part="ella" decorative className="monument-ella" />
+        <EllavoirLogo part="voir" decorative className="monument-voir" />
+      </div>
 
-        <div className="relative grid min-h-[420px] grid-cols-5 gap-3 md:min-h-[560px]">
-          {main?.featuredImage ? (
-            <Link
-              to={`/products/${main.handle}`}
-              className="bg-surface-secondary relative col-span-3 overflow-hidden"
-              aria-label={main.title}
-            >
+      {panels.map((panel, index) => (
+        <div key={panel.pick.handle} className={`monument-panel monument-panel-${index + 1}`}>
+          <div className="monument-photo bg-surface-secondary">
+            {panel.found ? (
               <img
-                src={`${main.featuredImage.url}${main.featuredImage.url.includes("?") ? "&" : "?"}width=900`}
-                alt={main.featuredImage.altText ?? main.title}
-                className="h-full w-full object-cover"
-                loading="eager"
-                fetchPriority="high"
+                src={sized(panel.found.image.url, 1400)}
+                alt={panel.found.image.altText ?? `${panel.found.piece.title}, worn`}
+                width={1400}
+                height={1400}
+                className={index === 0 ? "drift" : undefined}
+                loading={index === 0 ? "eager" : "lazy"}
+                fetchPriority={index === 0 ? "high" : "auto"}
               />
-            </Link>
-          ) : (
-            <div className="bg-espresso col-span-3 flex items-center justify-center [--logo-cut:var(--color-espresso)]">
-              <DiamondMark className="text-champagne w-1/3" />
-            </div>
-          )}
-          <div className="col-span-2 grid grid-rows-[1fr_auto] gap-3">
-            {second?.featuredImage ? (
-              <Link
-                to={`/products/${second.handle}`}
-                className="bg-surface-secondary relative overflow-hidden"
-                aria-label={second.title}
-              >
-                <img
-                  src={`${second.featuredImage.url}${second.featuredImage.url.includes("?") ? "&" : "?"}width=600`}
-                  alt={second.featuredImage.altText ?? second.title}
-                  className="h-full w-full object-cover"
-                  loading="eager"
-                />
-              </Link>
+            ) : null}
+          </div>
+          <div className="monument-copy" data-reveal>
+            <p className="font-heading monument-line">{panel.line}</p>
+            {index === 0 ? (
+              <>
+                <p className="mt-5 max-w-[36ch]">
+                  Necklaces, earrings, rings and bracelets from $39, with free tracked shipping
+                  over $50.
+                </p>
+                <div className="mt-8">
+                  <Link to={panel.link.to} className="btn btn-ink">
+                    {panel.link.label} <Arrow />
+                  </Link>
+                </div>
+              </>
             ) : (
-              <div className="bg-surface-secondary" />
+              <div className="mt-6">
+                <Link to={panel.link.to} className="text-link">
+                  {panel.link.label}
+                  {panel.found ? `, ${formatPrice(panel.found.piece.price)}` : ""} <Arrow />
+                </Link>
+              </div>
             )}
-            <div className="bg-espresso text-surface flex flex-col gap-2 p-5 [--logo-cut:var(--color-espresso)]">
-              <DiamondMark className="text-champagne h-5 w-auto self-start" />
-              <p className="font-heading text-lg leading-snug">Free tracked shipping</p>
-              <p className="text-champagne text-xs tracking-[0.18em] uppercase">On orders over $50</p>
-            </div>
+          </div>
+          {index === 0 ? (
+            <nav aria-label="Shop by category" className="monument-links">
+              {NAV_LINKS.slice(0, 4).map((item) => (
+                <Link key={item.to} to={item.to}>
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
+          ) : null}
+        </div>
+      ))}
+    </section>
+  );
+}
+
+/* ─── 2. The live thing: choose pearl, gold or stone and see the piece ── */
+
+function AddToBag({ piece }: { piece: Piece }) {
+  const { formProps, register } = useCartForm();
+  if (!piece.variantId || !piece.available) {
+    return (
+      <span className="btn btn-tone showcase-cell opacity-70" aria-disabled="true">
+        Sold out
+      </span>
+    );
+  }
+  return (
+    <form {...formProps({ beforeSubmit: openCartDrawer })} className="w-full">
+      <input type="hidden" {...register("merchandiseId", { value: piece.variantId })} />
+      <input type="hidden" name="quantity" value="1" />
+      <button {...register("add")} className="btn btn-ink showcase-cell">
+        Add to bag · {formatPrice(piece.price)}
+      </button>
+    </form>
+  );
+}
+
+function Showcase({ pieces }: { pieces: Piece[] }) {
+  const groups = MATERIALS.map((material) => ({
+    name: material.name,
+    items: material.handles
+      .map((handle) => pieces.find((piece) => piece.handle === handle))
+      .filter((piece): piece is Piece => Boolean(piece)),
+  })).filter((group) => group.items.length > 0);
+  const [groupIndex, setGroupIndex] = useState(0);
+  const [itemIndex, setItemIndex] = useState(0);
+  if (groups.length === 0) return null;
+  const group = groups[Math.min(groupIndex, groups.length - 1)];
+  const piece = group.items[itemIndex % group.items.length];
+  const image = piece.images[0];
+
+  return (
+    <section aria-labelledby="showcase-title" className="showcase">
+      <div className="showcase-plate">
+        {image ? (
+          <img
+            key={piece.handle}
+            src={sized(image.url, 1200)}
+            alt={image.altText ?? piece.title}
+            width={1200}
+            height={1200}
+            className="showcase-image"
+            loading="lazy"
+          />
+        ) : null}
+      </div>
+      <div className="showcase-side">
+        <div>
+          <h2 id="showcase-title" className="type-heading-xl">
+            Pearl, gold or stone
+          </h2>
+          <div role="tablist" aria-label="Choose a material" className="showcase-tabs">
+            {groups.map((item, index) => (
+              <button
+                key={item.name}
+                type="button"
+                role="tab"
+                aria-selected={index === groupIndex}
+                className="showcase-tab"
+                onClick={() => {
+                  setGroupIndex(index);
+                  setItemIndex(0);
+                }}
+              >
+                {item.name}
+              </button>
+            ))}
           </div>
         </div>
-      </div>
-    </section>
-  );
-}
 
-function Categories({ categories }: { categories: CategoryTile[] }) {
-  return (
-    <section aria-labelledby="category-heading" className="max-w-page px-margin mx-auto w-full py-20">
-      <div className="mb-10 text-center">
-        <p className="eyebrow text-accent">The edit</p>
-        <h2 id="category-heading" className="type-heading-xl mt-3">
-          Shop by category
-        </h2>
-      </div>
-      <ul role="list" className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        {categories.map((category) => (
-          <li key={category.to}>
-            <Link
-              to={category.to}
-              className="group focus-visible:outline-accent block no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4"
-            >
-              <div className="bg-surface-secondary relative aspect-[4/5] overflow-hidden [--logo-cut:var(--color-surface-secondary)]">
-                {category.image ? (
-                  <img
-                    src={`${category.image.url}${category.image.url.includes("?") ? "&" : "?"}width=600`}
-                    alt=""
-                    className="h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-[1.04]"
-                    loading="lazy"
-                  />
-                ) : (
-                  <div className="flex h-full items-center justify-center">
-                    <DiamondMark className="text-champagne w-1/4" />
-                  </div>
-                )}
-              </div>
-              <p className="font-heading text-on-surface mt-4 text-center text-xl">{category.label}</p>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
+        <div role="tabpanel" aria-live="polite" key={piece.handle} className="showcase-piece">
+          <p className="text-on-surface-secondary">
+            {piece.type} · {(itemIndex % group.items.length) + 1} of {group.items.length}
+          </p>
+          <h3 className="font-heading showcase-name">
+            <Link to={`/products/${piece.handle}`}>{piece.title}</Link>
+          </h3>
+          {piece.description ? <p className="mt-6 max-w-[44ch]">{piece.description}</p> : null}
+          {group.items.length > 1 ? (
+            <div className="mt-6 flex flex-wrap gap-6">
+              <button
+                type="button"
+                className="text-link"
+                onClick={() =>
+                  setItemIndex((itemIndex - 1 + group.items.length) % group.items.length)
+                }
+              >
+                Previous piece
+              </button>
+              <button
+                type="button"
+                className="text-link"
+                onClick={() => setItemIndex((itemIndex + 1) % group.items.length)}
+              >
+                Next piece <Arrow />
+              </button>
+            </div>
+          ) : null}
+        </div>
 
-function Bestsellers({ products }: { products: readonly ProductCardData[] }) {
-  if (products.length === 0) return null;
-  return (
-    <section aria-labelledby="bestsellers-heading" className="bg-surface-secondary w-full py-20">
-      <div className="max-w-page px-margin mx-auto">
-        <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="eyebrow text-accent">Most loved</p>
-            <h2 id="bestsellers-heading" className="type-heading-xl mt-3">
-              Bestsellers
-            </h2>
-          </div>
-          <Link
-            to="/collections/all"
-            className="eyebrow text-on-surface border-on-surface border-b pb-1 no-underline hover:opacity-60"
-          >
-            View all
+        <div className="showcase-cells">
+          <AddToBag piece={piece} />
+          <Link to={`/products/${piece.handle}`} className="btn btn-ivory showcase-cell">
+            See every detail
           </Link>
         </div>
-        <ul role="list" className="grid grid-cols-2 gap-x-3 gap-y-10 lg:grid-cols-4">
-          {products.map((product, index) => (
-            <li key={product.handle}>
-              <ProductCard product={product} context="collection" priority={index < 4} />
-            </li>
-          ))}
-        </ul>
       </div>
     </section>
   );
 }
 
-const PROMISES = [
-  {
-    title: "Free tracked shipping",
-    body: "Complimentary tracked delivery on every order over $50, worldwide.",
-  },
-  {
-    title: "Signature packaging",
-    body: "Each piece arrives in Ellavoir branded packaging, ready to give.",
-  },
-  {
-    title: "Secure checkout",
-    body: "Pay safely with all major cards, Apple Pay, Google Pay and Shop Pay.",
-  },
-] as const;
+/* ─── 3. The collection as a jeweller's price list ── */
 
-function Promises() {
+function PriceList({ pieces }: { pieces: Piece[] }) {
+  const groups = CATEGORY_ORDER.map((type) => ({
+    type,
+    items: pieces
+      .filter((piece) => piece.type === type)
+      .sort((a, b) => Number(b.price.amount) - Number(a.price.amount)),
+  })).filter((group) => group.items.length > 0);
+  const [preview, setPreview] = useState<Piece | null>(null);
+  const shown = preview ?? groups[0]?.items[0] ?? null;
+
   return (
-    <section aria-label="Our promise" className="bg-espresso text-surface w-full [--logo-cut:var(--color-espresso)]">
-      <ul role="list" className="max-w-page px-margin mx-auto grid gap-10 py-16 md:grid-cols-3">
-        {PROMISES.map((promise) => (
-          <li key={promise.title} className="flex flex-col items-center gap-3 text-center">
-            <DiamondMark className="text-champagne h-5 w-auto" />
-            <h3 className="font-heading text-xl">{promise.title}</h3>
-            <p className="text-champagne/90 max-w-xs text-sm leading-relaxed">{promise.body}</p>
-          </li>
-        ))}
-      </ul>
+    <section aria-labelledby="list-title" className="pricelist">
+      <div className="pricelist-head" data-reveal>
+        <h2 id="list-title" className="type-heading-xl">
+          The full collection
+        </h2>
+        <p className="max-w-[44ch]">
+          Every piece we make, with its price. Point to a name to see it, select it to read
+          more.
+        </p>
+      </div>
+      <div className="pricelist-body">
+        <div className="pricelist-table">
+          {groups.map((group) => (
+            <div key={group.type} className="pricelist-group">
+              <h3 className="pricelist-type">
+                <Link to={`/collections/${group.type.toLowerCase()}`}>{group.type}</Link>
+              </h3>
+              <ul role="list">
+                {group.items.map((piece) => (
+                  <li key={piece.handle}>
+                    <Link
+                      to={`/products/${piece.handle}`}
+                      className="pricelist-row"
+                      onMouseEnter={() => setPreview(piece)}
+                      onFocus={() => setPreview(piece)}
+                    >
+                      <span className="pricelist-name">{piece.title}</span>
+                      <span className="pricelist-material">{piece.material}</span>
+                      <span className="pricelist-price">{formatPrice(piece.price)}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+        <div className="pricelist-preview" aria-hidden="true">
+          {shown?.images[0] ? (
+            <figure>
+              <div className="pricelist-frame">
+                <img
+                  key={shown.handle}
+                  src={sized(shown.images[0].url, 900)}
+                  alt=""
+                  width={900}
+                  height={900}
+                  className="pricelist-image"
+                  loading="lazy"
+                />
+              </div>
+              <figcaption>
+                <span>{shown.title}</span>
+                <span>{formatPrice(shown.price)}</span>
+              </figcaption>
+            </figure>
+          ) : null}
+        </div>
+      </div>
     </section>
   );
 }
 
-function Story() {
+/* ─── 4. The house: the name explained, the portrait set as a drop capital ── */
+
+function House({ pieces }: { pieces: Piece[] }) {
+  const portrait = pick(pieces, ABOUT_PICK);
   return (
-    <section aria-labelledby="story-heading" className="max-w-page px-margin mx-auto w-full py-24">
-      <div className="mx-auto max-w-2xl text-center">
-        <p className="rule-ornament eyebrow">
-          <span>The house of Ellavoir</span>
+    <section aria-labelledby="house-title" className="house">
+      <div className="house-facts" data-reveal>
+        <p>
+          <span className="block">Ships worldwide</span>
+          <span className="text-on-surface-secondary block">Tracked, 5–10 business days</span>
         </p>
-        <h2 id="story-heading" className="type-heading-xl mt-8">
-          Jewelry with a sense of ease.
+        <p>
+          <span className="block">From $39</span>
+          <span className="text-on-surface-secondary block">Free shipping over $50</span>
+        </p>
+        <p>
+          <span className="block">Write to us</span>
+          <a href="mailto:hello@ellavoir.com" className="text-on-surface-secondary block underline">
+            hello@ellavoir.com
+          </a>
+        </p>
+      </div>
+      <div className="house-text" data-reveal>
+        <h2 id="house-title" className="type-heading-xl">
+          The name, explained
         </h2>
-        <p className="type-body text-on-surface-secondary mt-6">
-          Ellavoir began with a simple idea: the pieces you reach for every morning should feel as
-          considered as the ones you save for evenings. We edit our collection carefully — warm
-          gold tones, luminous pearls and clean silhouettes that layer beautifully and never shout.
+        <p className="house-statement">
+          {portrait ? (
+            <img
+              src={sized(portrait.image.url, 500)}
+              alt={portrait.image.altText ?? `${portrait.piece.title}, worn`}
+              width={500}
+              height={500}
+              className="house-portrait"
+              loading="lazy"
+            />
+          ) : null}
+          Ellavoir joins two words: ella, her, and voir, to see. We make jewelry that is noticed
+          quietly: warm gold tones, baroque pearls whose shapes are never quite the same, and fine
+          chains that sit close to the skin.
         </p>
-        <Link to="/collections/all" className={`${outlineCta} mt-10`}>
-          Discover the collection
-        </Link>
+        <p className="house-statement text-on-surface-secondary">
+          Every order is packed in the Ellavoir box and sent with tracking, ready to keep or to
+          give.
+        </p>
+      </div>
+    </section>
+  );
+}
+
+/* ─── 5. The promise, as three columns of names ── */
+
+const PROMISES: { group: string; items: [string, string][] }[] = [
+  {
+    group: "Delivery",
+    items: [
+      ["Tracked to your door", "Every parcel carries a tracking number from the day it ships."],
+      ["5–10 business days", "Most orders arrive within two weeks, wherever you are."],
+      ["Free over $50", "Orders of $50 or more ship at no cost to you."],
+      ["$8.99 below $50", "One flat rate, whatever you add to the bag."],
+    ],
+  },
+  {
+    group: "Presentation",
+    items: [
+      ["The Ellavoir box", "Each piece is packed in packaging printed with our name."],
+      ["Ready to give", "Send it straight to someone else, beautifully wrapped."],
+      ["Kept separately", "Each piece travels on its own, so chains never tangle."],
+    ],
+  },
+  {
+    group: "Checkout",
+    items: [
+      ["PayPal", "Pay with your PayPal balance or account."],
+      ["Cards through PayPal", "Visa and Mastercard, without opening an account."],
+      ["Prices in US dollars", "What you see is what you pay, before any local duties."],
+      ["Secure checkout", "Payment is handled on Shopify's own secure checkout."],
+    ],
+  },
+];
+
+function PromiseSection() {
+  const [active, setActive] = useState(PROMISES[0].items[0]);
+  return (
+    <section aria-labelledby="promise-title" className="promise">
+      <h2 id="promise-title" className="type-heading-xl">
+        The Ellavoir promise
+      </h2>
+      <div className="promise-grid">
+        {PROMISES.map((column) => (
+          <div key={column.group} className="promise-col" data-reveal>
+            <h3 className="font-heading promise-group">{column.group}</h3>
+            <ul role="list">
+              {column.items.map((item) => (
+                <li key={item[0]}>
+                  <button
+                    type="button"
+                    className="promise-item"
+                    aria-pressed={active[0] === item[0]}
+                    onMouseEnter={() => setActive(item)}
+                    onFocus={() => setActive(item)}
+                    onClick={() => setActive(item)}
+                  >
+                    {item[0]}
+                  </button>
+                  <span className="promise-inline">{item[1]}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+        <p className="promise-detail font-heading" aria-live="polite">
+          <span className="block">{active[0]}</span>
+          <span className="text-on-surface-secondary block">{active[1]}</span>
+        </p>
+      </div>
+    </section>
+  );
+}
+
+/* ─── 6. Questions ── */
+
+const FAQ: [string, string][] = [
+  [
+    "How long does delivery take?",
+    "Each piece is prepared and dispatched within a few days, then travels with tracking. Most orders arrive within 5–10 business days, and the tracking number reaches you by email as soon as it ships.",
+  ],
+  [
+    "Is shipping free?",
+    "Yes, on every order of $50 or more. Below $50, delivery is a flat $8.99 whatever you order.",
+  ],
+  [
+    "What are the pieces made of?",
+    "Most of the collection is plated in gold over a base metal and set with pearls, crystal or stone. Each product page lists the materials of that piece.",
+  ],
+  [
+    "How should I care for my jewelry?",
+    "Put it on last and take it off first: keep it away from perfume, lotion, chlorine and the shower. Wipe it with a soft dry cloth and store each piece on its own so chains do not tangle.",
+  ],
+  [
+    "How can I pay?",
+    "Checkout accepts PayPal, and Visa or Mastercard through PayPal without opening an account. All prices are in US dollars.",
+  ],
+  [
+    "Can I return a piece?",
+    "Our returns policy sets out the time you have and how to send a piece back. Write to hello@ellavoir.com with your order number and we will guide you.",
+  ],
+];
+
+function Questions() {
+  return (
+    <section aria-labelledby="faq-title" className="faq">
+      <h2 id="faq-title" className="faq-title font-heading">
+        Questions, answered
+      </h2>
+      <div className="faq-list">
+        {FAQ.map(([question, answer]) => (
+          <details key={question} className="faq-item" name="faq">
+            <summary>
+              <span>{question}</span>
+              <span className="faq-chevron" aria-hidden="true" />
+            </summary>
+            <p>{answer}</p>
+          </details>
+        ))}
       </div>
     </section>
   );
 }
 
 export default function Home({ loaderData }: Route.ComponentProps) {
+  const { pieces } = loaderData;
   return (
-    <main className="flex-1" id="main-content" tabIndex={-1}>
-      <Hero products={loaderData.heroProducts} />
-      <Categories categories={loaderData.categories} />
-      <Bestsellers products={loaderData.bestsellers} />
-      <Promises />
-      <Story />
+    <main className="home flex-1" id="main-content" tabIndex={-1}>
+      <Monument pieces={pieces} />
+      <Showcase pieces={pieces} />
+      <PriceList pieces={pieces} />
+      <House pieces={pieces} />
+      <PromiseSection />
+      <Questions />
     </main>
   );
 }

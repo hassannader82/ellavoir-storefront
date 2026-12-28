@@ -30,6 +30,7 @@ import { createRequestCustomerAccount, customerAccountContext } from "~/lib/cust
 import { envContext } from "~/lib/env";
 import { predictiveSearchHandlers } from "~/lib/predictive-search-handlers";
 import { loadRootLayout } from "~/lib/root-layout";
+import { useReveal } from "~/lib/reveal";
 import { routeTemplates } from "~/lib/route-templates";
 import { toRoutedRequest } from "~/lib/routed-request";
 import { createEphemeralSessionManager } from "~/lib/session";
@@ -157,6 +158,7 @@ export default function App({ loaderData }: Route.ComponentProps) {
   // Only /cart reads the cart on the server, so other routes don't mark their responses as
   // personalized. Everywhere else the provider loads the cart in the browser.
   const cartRoute = useRouteLoaderData<typeof cartLoader>("routes/cart");
+  useReveal();
 
   return (
     // Keeps cart and predictive search requests under the locale's path prefix once the i18n

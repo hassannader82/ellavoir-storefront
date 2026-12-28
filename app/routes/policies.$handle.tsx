@@ -46,7 +46,7 @@ export default function Policy({ loaderData }: Route.ComponentProps) {
   return (
     <main id="main-content" tabIndex={-1} className="max-w-page px-margin mx-auto w-full flex-1 py-16">
       <article className="mx-auto max-w-2xl">
-        <p className="eyebrow text-accent">Client care</p>
+        <p className="text-accent">Client care</p>
         <h1 className="type-heading-xl mt-3">{policy.title}</h1>
         <div
           className="policy-body text-on-surface-secondary mt-10"

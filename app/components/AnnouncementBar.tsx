@@ -6,7 +6,7 @@ interface Announcement {
 
 // Add announcements as JSX elements here.
 const ANNOUNCEMENTS: Announcement[] = [
-  { content: <>Complimentary tracked shipping on orders over $50</> },
+  { content: <>Free tracked shipping on orders over $50 · Delivered in 5–10 business days</> },
 ];
 
 export function AnnouncementBar() {
@@ -16,7 +16,7 @@ export function AnnouncementBar() {
     <div
       role="region"
       aria-label="Announcement"
-      className="bg-espresso px-margin py-2.5 text-center"
+      className="bg-espresso px-margin py-2 text-center"
     >
       <ul role="list">
         {ANNOUNCEMENTS.map((announcement, index) => (
@@ -28,5 +28,5 @@ export function AnnouncementBar() {
 }
 
 function AnnouncementBarItem({ content }: Announcement) {
-  return <li className="text-champagne text-[0.68rem] tracking-[0.24em] uppercase wrap-anywhere">{content}</li>;
+  return <li className="text-champagne text-sm wrap-anywhere">{content}</li>;
 }
