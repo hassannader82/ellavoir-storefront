@@ -1,6 +1,7 @@
 import { gql, withStorefrontRateLimit } from "@shopify/hydrogen";
 import { Link } from "react-router";
 
+import { NotifyForm } from "~/components/EllavoirList";
 import { LuxeCard } from "~/components/LuxeCard";
 import { PaymentMarks } from "~/components/PaymentMarks";
 import { useCartForm } from "~/lib/cart";
@@ -150,7 +151,7 @@ export default function Discover({ loaderData }: Route.ComponentProps) {
           {available && variant ? (
             <BuyButton variantId={variant.id} title={product.title} label="Add to bag" />
           ) : (
-            <p className="disc-soldout">This piece is resting. It returns soon.</p>
+            <NotifyForm title={product.title} />
           )}
           <ul role="list" className="disc-assure">
             <li>Delivered in 5–10 business days</li>

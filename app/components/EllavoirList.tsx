@@ -109,3 +109,52 @@ export function ListInvite() {
     </aside>
   );
 }
+
+/** For a piece that has sold out: the client leaves an email and hears when it returns. */
+export function NotifyForm({ title }: { title: string }) {
+  const fetcher = useFetcher<Result>();
+  const id = useId();
+  const busy = fetcher.state !== "idle";
+  const result = fetcher.data;
+
+  return (
+    <div className="notify">
+      <p className="notify-status">
+        <span aria-hidden="true" className="notify-dot" />
+        Much loved, and coming back soon
+      </p>
+      {result?.ok ? (
+        <p className="notify-done" role="status">
+          Thank you. We will write to you the moment the {title} returns, and your first order
+          ships free with <strong>{LIST_CODE}</strong>.
+        </p>
+      ) : (
+        <fetcher.Form method="post" action="/api/list" className="list-form list-light">
+          <input type="hidden" name="product" value={title} />
+          <p className="notify-text">Leave your email and we will tell you first when it returns.</p>
+          <label htmlFor={`${id}-email`} className="sr-only">
+            Email address
+          </label>
+          <div className="list-field">
+            <input
+              id={`${id}-email`}
+              type="email"
+              name="email"
+              required
+              autoComplete="email"
+              placeholder="Your email address"
+            />
+            <button type="submit" disabled={busy}>
+              {busy ? "Saving…" : "Notify me"}
+            </button>
+          </div>
+          {result && !result.ok ? (
+            <p className="list-error" role="alert">
+              {result.message}
+            </p>
+          ) : null}
+        </fetcher.Form>
+      )}
+    </div>
+  );
+}

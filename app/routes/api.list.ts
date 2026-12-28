@@ -28,13 +28,22 @@ function randomPassword() {
 export async function action({ request, context }: Route.ActionArgs) {
   const form = await request.formData();
   const email = String(form.get("email") ?? "").trim().toLowerCase();
+  // When set, the client asked to hear when this piece returns. Shopify shows it on the customer.
+  const waitingFor = String(form.get("product") ?? "").trim().slice(0, 80);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return { ok: false as const, message: "Please enter a valid email address." };
   }
   try {
     const storefrontClient = context.get(storefrontClientContext);
     const { data } = await storefrontClient.graphql(JOIN_LIST, {
-      variables: { input: { email, password: randomPassword(), acceptsMarketing: true } },
+      variables: {
+        input: {
+          email,
+          password: randomPassword(),
+          acceptsMarketing: true,
+          ...(waitingFor ? { lastName: `Waiting for ${waitingFor}` } : {}),
+        },
+      },
     });
     const errors = data?.customerCreate?.customerUserErrors ?? [];
     // An address already with us is welcome on the list too.

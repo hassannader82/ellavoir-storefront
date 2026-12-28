@@ -14,6 +14,7 @@ import { Link, useLocation, useNavigate } from "react-router";
 
 import { LuxeCard, type LuxePiece } from "~/components/LuxeCard";
 import { parseDescription } from "~/lib/product-story";
+import { NotifyForm } from "~/components/EllavoirList";
 import { openCartDrawer } from "~/lib/cart-drawer";
 import { PaymentMarks } from "~/components/PaymentMarks";
 import { formatPrice, salePercent } from "~/lib/money";
@@ -449,19 +450,8 @@ function PriceBlock({
 
 function InventoryHint({ selectedVariant }: { selectedVariant: ProductVariant | null }) {
   if (!selectedVariant) return null;
-  if (!selectedVariant.availableForSale) {
-    return (
-      <div className="mt-3">
-        <div className="flex items-center gap-2 text-sm" data-product-inventory>
-          <span
-            className="bg-critical inline-block h-2 w-2 shrink-0 rounded-full"
-            aria-hidden="true"
-          />
-          <span className="text-critical font-medium">Out of stock</span>
-        </div>
-      </div>
-    );
-  }
+  // A sold-out piece is announced by the "coming back soon" block instead.
+  if (!selectedVariant.availableForSale) return null;
 
   const quantity = selectedVariant.quantityAvailable;
   if (quantity == null || quantity > 5) return null;
@@ -696,6 +686,10 @@ function AddToCart({
   const { options, register, formProps, errors, pending } = useProductForm();
   const addable = canAddToCart(product, options);
   const buttonText = addable ? "Add to bag" : selectedVariant ? "Sold out" : "Select options";
+
+  if (selectedVariant && !selectedVariant.availableForSale) {
+    return <NotifyForm title={product.title} />;
+  }
 
   return (
     <>

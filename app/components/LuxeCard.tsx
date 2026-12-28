@@ -21,7 +21,11 @@ function sized(url: string, width: number) {
 function QuickAdd({ piece }: { piece: LuxePiece }) {
   const { formProps, register } = useCartForm();
   if (!piece.variantId || !piece.available) {
-    return <span className="luxe-quick is-disabled">Sold out</span>;
+    return (
+      <Link to={`/products/${piece.handle}`} className="luxe-quick is-disabled">
+        Back soon · Notify me
+      </Link>
+    );
   }
   return (
     <form {...formProps({ beforeSubmit: openCartDrawer })} className="luxe-quick-form">
@@ -81,7 +85,10 @@ export function LuxeCard({
         <h3 className="luxe-title">
           <Link to={`/products/${piece.handle}`}>{piece.title}</Link>
         </h3>
-        <p className="luxe-price">{formatPrice(piece.price)}</p>
+        <p className="luxe-price">
+          {formatPrice(piece.price)}
+          {piece.available ? null : <span className="luxe-soon"> · Back soon</span>}
+        </p>
       </div>
     </article>
   );
