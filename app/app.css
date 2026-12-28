@@ -150,9 +150,7 @@ body {
   transform: translateX(4px);
 }
 .text-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
+  display: inline;
   text-decoration: underline;
   text-underline-offset: 0.3em;
   text-decoration-thickness: 1px;
@@ -300,6 +298,7 @@ body:has(.drawer-left[open]) {
   --bar: 4rem; /* sticky header height */
   --mark: clamp(3.5rem, 8.6vw, 9.25rem); /* cap height of the pinned name */
   --zone: calc(var(--mark) + 2 * var(--edge));
+  --stage: calc(100svh - var(--bar) - 2.25rem); /* viewport under header and announcement */
   --edge: clamp(1rem, 1.9vw, 1.75rem);
 }
 .home > section {
@@ -311,13 +310,17 @@ body:has(.drawer-left[open]) {
   position: relative;
   padding-inline: 0 !important;
 }
+/* The track spans the whole hero, so the pinned name lets go exactly at its end. */
+.monument-track {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
 .monument-pin {
   position: sticky;
   top: var(--bar);
-  z-index: 6;
-  height: calc(100svh - var(--bar));
-  margin-bottom: calc(-100svh + var(--bar));
-  pointer-events: none;
+  height: var(--stage);
   color: var(--color-on-surface);
 }
 .monument-ella,
@@ -339,7 +342,7 @@ body:has(.drawer-left[open]) {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: var(--page-gutter);
-  min-height: calc(100svh - var(--bar));
+  min-height: var(--stage);
   padding-inline: var(--page-gutter);
 }
 .monument-panel-2 {
@@ -691,6 +694,28 @@ body:has(.drawer-left[open]) {
   line-height: 1.25;
   max-width: 44ch;
 }
+.house-figure img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+.motion-ready .house-figure img {
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 1400ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+.motion-ready .house-figure.is-in img {
+  clip-path: inset(0);
+}
+.house-figure figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.9rem;
+  font-size: 0.95rem;
+}
+.house-figure figcaption a {
+  text-decoration: none;
+}
 .house-portrait {
   float: left;
   width: 4.9em;
@@ -712,9 +737,35 @@ body:has(.drawer-left[open]) {
     padding-top: 0.5rem;
   }
   .house-text {
-    grid-column: 3 / 12;
+    grid-column: 3 / 9;
   }
-  .house-portrait {
+  .house-figure {
+    grid-column: 9 / 13;
+    grid-row: 1;
+  }
+  .house-figure img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+.motion-ready .house-figure img {
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 1400ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+.motion-ready .house-figure.is-in img {
+  clip-path: inset(0);
+}
+.house-figure figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.9rem;
+  font-size: 0.95rem;
+}
+.house-figure figcaption a {
+  text-decoration: none;
+}
+.house-portrait {
     width: 3.75em;
     height: 3.75em;
   }
@@ -907,7 +958,9 @@ body:has(.drawer-left[open]) {
   to { stroke-dashoffset: 0; }
 }
 .bag-featured-frame {
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 1;
+  max-height: 38vh;
+  margin-inline: auto;
   overflow: hidden;
   background: var(--color-surface-secondary);
 }
@@ -1267,11 +1320,12 @@ body:has(.drawer-left[open]) {
 }
 
 /* ═══ Monument motion ═══════════════════════════════════════════════════ */
-.motion-ready .monument-photo {
+/* The clip sits on the picture, not its frame: a clipped frame never reports as visible. */
+.motion-ready .monument-photo img {
   clip-path: inset(100% 0 0 0);
   transition: clip-path 1400ms cubic-bezier(0.65, 0, 0.35, 1);
 }
-.motion-ready .monument-photo.is-in {
+.motion-ready .monument-photo.is-in img {
   clip-path: inset(0 0 0 0);
 }
 @supports (animation-timeline: view()) {
@@ -1296,7 +1350,7 @@ body:has(.drawer-left[open]) {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .motion-ready .monument-photo {
+  .motion-ready .monument-photo img {
     clip-path: none;
   }
   .monument-photo img,

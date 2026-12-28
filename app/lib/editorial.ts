@@ -27,6 +27,7 @@ export const HERO_PANELS: {
 ];
 
 export const ABOUT_PICK: EditorialPick = { handle: "luna-pearl-arc-necklace-5840", image: 5 };
+export const ABOUT_FIGURE: EditorialPick = { handle: "stardust-pearl-drop-earrings-5701", image: 4 };
 
 export const MATERIALS: { name: string; handles: string[] }[] = [
   {

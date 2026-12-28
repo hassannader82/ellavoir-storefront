@@ -3,7 +3,8 @@ import { formatMoney, type MoneyV2 } from "@shopify/hydrogen";
 export const DEFAULT_MONEY_LOCALE = "en-US";
 
 export function formatPrice(money: MoneyV2, locale = DEFAULT_MONEY_LOCALE): string {
-  return formatMoney(money, { locale }).toString();
+  // Whole amounts read cleaner without cents: $99 rather than $99.00.
+  return formatMoney(money, { locale }).toString().replace(/[.,]00(?=\D*$)/, "");
 }
 
 export function compareMoney(a: MoneyV2 | null | undefined, b: MoneyV2 | null | undefined): number {

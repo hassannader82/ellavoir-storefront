@@ -7,6 +7,7 @@ import { PaymentMarks } from "~/components/PaymentMarks";
 import { useCartForm } from "~/lib/cart";
 import { openCartDrawer } from "~/lib/cart-drawer";
 import {
+  ABOUT_FIGURE,
   ABOUT_PICK,
   CATEGORY_ORDER,
   FILMSTRIP,
@@ -139,9 +140,11 @@ function Monument({ pieces }: { pieces: Piece[] }) {
         Ellavoir: gold and pearl jewelry, made to be worn every day
       </h1>
       {/* The two halves of the name stay pinned to opposite corners while the panels pass. */}
-      <div className="monument-pin" aria-hidden="true">
-        <EllavoirLogo part="ella" decorative className="monument-ella" />
-        <EllavoirLogo part="voir" decorative className="monument-voir" />
+      <div className="monument-track" aria-hidden="true">
+        <div className="monument-pin">
+          <EllavoirLogo part="ella" decorative className="monument-ella" />
+          <EllavoirLogo part="voir" decorative className="monument-voir" />
+        </div>
       </div>
 
       {panels.map((panel, index) => (
@@ -440,6 +443,7 @@ function PriceList({ pieces }: { pieces: Piece[] }) {
 
 function House({ pieces }: { pieces: Piece[] }) {
   const portrait = pick(pieces, ABOUT_PICK);
+  const figure = pick(pieces, ABOUT_FIGURE);
   return (
     <section aria-labelledby="house-title" className="house">
       <div className="house-facts" data-reveal>
@@ -482,6 +486,21 @@ function House({ pieces }: { pieces: Piece[] }) {
           give.
         </p>
       </div>
+      {figure ? (
+        <figure className="house-figure" data-reveal-self>
+          <img
+            src={sized(figure.image.url, 900)}
+            alt={figure.image.altText ?? `${figure.piece.title}, worn`}
+            width={900}
+            height={1125}
+            loading="lazy"
+          />
+          <figcaption>
+            <Link to={`/products/${figure.piece.handle}`}>{figure.piece.title}</Link>
+            <span>{formatPrice(figure.piece.price)}</span>
+          </figcaption>
+        </figure>
+      ) : null}
     </section>
   );
 }
