@@ -4,6 +4,7 @@ import { NAV_LINKS } from "~/lib/nav";
 import type { StorefrontShop } from "~/lib/storefront-shop";
 
 import { EllavoirLogo } from "./EllavoirLogo";
+import { ListForm } from "./EllavoirList";
 import { PaymentMarks } from "./PaymentMarks";
 
 export function Footer({ shopInfo }: { shopInfo: StorefrontShop }) {
@@ -15,6 +16,17 @@ export function Footer({ shopInfo }: { shopInfo: StorefrontShop }) {
         <EllavoirLogo className="text-surface h-[22px] w-auto md:h-[26px]" title={shopInfo.name} />
         <p className="footer-tagline font-heading">Ella, her. Voir, to see.</p>
       </div>
+
+      <section className="footer-list" aria-labelledby="footer-list-title" data-reveal>
+        <p className="caps text-accent">The Ellavoir List</p>
+        <h2 id="footer-list-title" className="footer-list-title">
+          New pieces, first.
+        </h2>
+        <p className="footer-list-text">
+          Early access to each new piece, and your first order ships free.
+        </p>
+        <ListForm />
+      </section>
 
       <div className="footer-columns">
         <nav aria-labelledby="footer-shop">
@@ -38,7 +50,7 @@ export function Footer({ shopInfo }: { shopInfo: StorefrontShop }) {
               <Link to="/policies/shipping-policy">Shipping</Link>
             </li>
             <li>
-              <Link to="/policies/refund-policy">Returns</Link>
+              <Link to="/policies/refund-policy">Returns & guarantee</Link>
             </li>
             <li>
               <Link to="/policies/privacy-policy">Privacy</Link>
@@ -56,6 +68,9 @@ export function Footer({ shopInfo }: { shopInfo: StorefrontShop }) {
             </li>
             <li>
               <Link to="/account">My account</Link>
+            </li>
+            <li>
+              <Link to="/gifts">The gift edit</Link>
             </li>
             <li>Free tracked shipping over $50</li>
           </ul>

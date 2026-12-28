@@ -24,6 +24,7 @@ import { CartDrawer } from "~/components/CartDrawer";
 import { Footer } from "~/components/Footer";
 import { Header } from "~/components/Header";
 import { Intro, INTRO_SCRIPT } from "~/components/Intro";
+import { ListInvite } from "~/components/EllavoirList";
 import { Signature } from "~/components/Signature";
 import { SearchDrawer } from "~/components/SearchDrawer";
 import { CartProvider } from "~/lib/cart";
@@ -179,6 +180,7 @@ export default function App({ loaderData }: Route.ComponentProps) {
           <Outlet />
         </div>
         <Signature />
+        <ListInvite />
         <Footer shopInfo={loaderData.shopInfo} />
         <CartDrawer />
         <SearchDrawer />

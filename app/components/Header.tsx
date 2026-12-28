@@ -96,7 +96,7 @@ export function Header({ shopInfo }: { shopInfo: StorefrontShop }) {
             <MobileNavTrigger />
           </div>
           <nav aria-label="Main navigation" className="hidden items-center gap-9 xl:flex" data-desktop-nav>
-            {NAV_LINKS.slice(0, 4).map((item) => (
+            {[...NAV_LINKS.slice(0, 4), ...NAV_LINKS.slice(5)].map((item) => (
               <Link key={item.to} to={item.to} className="nav-link">
                 {item.label}
               </Link>

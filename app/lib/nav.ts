@@ -4,4 +4,5 @@ export const NAV_LINKS = [
   { label: "Rings", to: "/collections/rings" },
   { label: "Bracelets", to: "/collections/bracelets" },
   { label: "Shop all", to: "/collections/all" },
+  { label: "Gifts", to: "/gifts" },
 ] as const;
