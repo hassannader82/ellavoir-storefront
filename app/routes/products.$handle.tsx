@@ -827,7 +827,7 @@ function ProductInfo({
       {lead ? <p className="pdp-lead">{lead}</p> : null}
       {mainMaterial ? (
         <p className="pdp-material">
-          <span className="caps">Made in</span> {mainMaterial}
+          <span className="caps">Material</span> {mainMaterial}
         </p>
       ) : null}
 
@@ -845,7 +845,7 @@ function ProductInfo({
       <ul role="list" className="product-promise">
         <li>Free tracked shipping on orders over $50</li>
         <li>Delivered in 5–10 business days</li>
-        <li>Packed in the Ellavoir box, ready to give</li>
+        <li>Tracked from our studio to your door</li>
       </ul>
       <PaymentMarks />
 

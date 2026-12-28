@@ -2142,9 +2142,6 @@ html:not(.intro-seen) .sheen {
   animation: pdp-in 900ms var(--ease-out) both;
   transition: transform 500ms var(--ease-out);
 }
-[data-zoom]:hover .pdp-main {
-  transform: scale(1.8);
-}
 @keyframes pdp-in {
   from {
     opacity: 0;
