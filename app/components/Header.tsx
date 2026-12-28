@@ -92,10 +92,10 @@ export function Header({ shopInfo }: { shopInfo: StorefrontShop }) {
     >
       <div className="site-header-inner" data-header-nav-group>
         <div className="flex min-w-0 items-center">
-          <div className="-ms-2 md:hidden" data-hamburger-wrapper>
+          <div className="-ms-2 xl:hidden" data-hamburger-wrapper>
             <MobileNavTrigger />
           </div>
-          <nav aria-label="Main navigation" className="hidden items-center gap-8 md:flex" data-desktop-nav>
+          <nav aria-label="Main navigation" className="hidden items-center gap-9 xl:flex" data-desktop-nav>
             {NAV_LINKS.slice(0, 4).map((item) => (
               <Link key={item.to} to={item.to} className="nav-link">
                 {item.label}

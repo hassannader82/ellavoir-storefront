@@ -100,7 +100,8 @@ export function CartLineItem({
   // A line the store shows before the server creates it has no server ID to change yet.
   const unconfirmed = line.id.startsWith("optimistic:");
   const optionText = merchandise?.selectedOptions
-    ?.map((option: { name: string; value: string }) => option.value)
+    ?.filter((option: { name: string; value: string }) => option.value !== "Default Title")
+    .map((option: { name: string; value: string }) => option.value)
     .join(" / ");
   const errorId = `cart-line-error-${line.id.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
 
@@ -352,14 +353,7 @@ function CartFooter() {
           <IconLock /> Checkout securely
         </a>
       ) : null}
-      <button
-        type="button"
-        className="text-link mx-auto mt-3 flex min-h-11"
-        onClick={() => closeCartDrawer()}
-      >
-        Continue shopping
-      </button>
-      <PaymentMarks className="mt-3 justify-center" />
+      <PaymentMarks className="bag-pay mt-4 justify-center" />
     </div>
   );
 }

@@ -88,8 +88,16 @@ body {
   text-align: center;
   margin-bottom: clamp(2.5rem, 5vw, 4rem);
 }
+/* Every heading speaks in the display face unless it is a small-capitals label. */
+h1,
+h2,
+h3 {
+  font-family: var(--font-heading);
+  font-weight: 500;
+}
 .section-head h2 {
   font-size: var(--step-h);
+  line-height: 1.1;
 }
 .section-head p:not(.caps) {
   max-width: 46ch;
@@ -837,6 +845,7 @@ body:has(.drawer-left[open]) {
 }
 .house-title {
   font-size: var(--step-h);
+  text-wrap: balance;
   font-style: italic;
   font-weight: 400;
 }
@@ -1132,6 +1141,7 @@ body:has(.drawer-left[open]) {
 }
 .bag-subhead {
   margin: 2.25rem 0 0.75rem;
+  font-family: var(--font-body);
   font-size: 0.72rem;
   letter-spacing: 0.22em;
   text-transform: uppercase;
@@ -1147,7 +1157,7 @@ body:has(.drawer-left[open]) {
 }
 .bag-footer {
   flex-shrink: 0;
-  padding: 1.5rem 1.5rem 1.25rem;
+  padding: 1.1rem 1.5rem 1rem;
   background: var(--color-surface-secondary);
 }
 .bag-meter p {
@@ -1510,6 +1520,7 @@ body:has(.drawer-left[open]) {
 }
 .footer-head {
   margin-bottom: 1rem;
+  font-family: var(--font-body);
   font-size: 0.7rem;
   letter-spacing: 0.24em;
   text-transform: uppercase;
@@ -1696,4 +1707,14 @@ body:has(.drawer-left[open]) {
   padding-block: 4rem;
   text-align: center;
   color: var(--color-on-surface-secondary);
+}
+
+.bag-pay .pay-secure {
+  display: none;
+}
+.bag-pay .pay-note {
+  text-align: center;
+}
+.bag-footer .mt-5 {
+  margin-top: 0.9rem;
 }
