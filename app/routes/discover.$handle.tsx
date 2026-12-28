@@ -188,7 +188,11 @@ export default function Discover({ loaderData }: Route.ComponentProps) {
       </section>
 
       {details.length ? (
-        <section className="disc-strip" aria-label="More photographs">
+        <section
+          className="disc-strip"
+          aria-label="More photographs"
+          style={{ ["--n" as string]: Math.min(details.length, 4) }}
+        >
           {details.slice(0, 4).map((image) => (
             <figure key={image.url} data-reveal-self>
               <img src={sized(image.url, 800)} alt={image.altText ?? ""} loading="lazy" />

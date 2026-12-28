@@ -72,6 +72,9 @@ export function ListInvite() {
     let shown = false;
     const show = () => {
       if (shown) return;
+      // The footer already offers the List; do not repeat it there.
+      const footerList = document.querySelector(".footer-list")?.getBoundingClientRect();
+      if (footerList && footerList.top < window.innerHeight) return;
       shown = true;
       setOpen(true);
       try {
@@ -83,7 +86,7 @@ export function ListInvite() {
     const timer = window.setTimeout(show, 40_000);
     const onScroll = () => {
       const depth = (window.scrollY + window.innerHeight) / document.documentElement.scrollHeight;
-      if (depth > 0.6) show();
+      if (depth > 0.45) show();
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {

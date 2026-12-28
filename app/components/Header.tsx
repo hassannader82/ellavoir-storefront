@@ -95,6 +95,17 @@ export function Header({ shopInfo }: { shopInfo: StorefrontShop }) {
           <div className="-ms-2 xl:hidden" data-hamburger-wrapper>
             <MobileNavTrigger />
           </div>
+          <span className="ms-4 sm:hidden">
+            <Link
+              to="/search"
+              className="nav-link"
+              aria-controls={SEARCH_DRAWER_ID}
+              aria-haspopup="dialog"
+              onClick={(event) => openDialogFromLinkClick(event, SEARCH_DRAWER_ID)}
+            >
+              Search
+            </Link>
+          </span>
           <nav aria-label="Main navigation" className="hidden items-center gap-9 xl:flex" data-desktop-nav>
             {[...NAV_LINKS.slice(0, 4), ...NAV_LINKS.slice(5)].map((item) => (
               <Link key={item.to} to={item.to} className="nav-link">
@@ -113,16 +124,18 @@ export function Header({ shopInfo }: { shopInfo: StorefrontShop }) {
         </Link>
 
         <div className="flex items-center justify-end gap-5 md:gap-7">
-          <Link
-            to="/search"
-            className="nav-link"
-            aria-controls={SEARCH_DRAWER_ID}
-            aria-haspopup="dialog"
-            data-testid="search-trigger"
-            onClick={(event) => openDialogFromLinkClick(event, SEARCH_DRAWER_ID)}
-          >
-            Search
-          </Link>
+          <span className="hidden sm:inline">
+            <Link
+              to="/search"
+              className="nav-link"
+              aria-controls={SEARCH_DRAWER_ID}
+              aria-haspopup="dialog"
+              data-testid="search-trigger"
+              onClick={(event) => openDialogFromLinkClick(event, SEARCH_DRAWER_ID)}
+            >
+              Search
+            </Link>
+          </span>
           <span className="hidden sm:inline">
             <Link to="/account" className="nav-link">
               Account
