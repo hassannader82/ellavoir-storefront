@@ -440,11 +440,21 @@ body:has(.drawer-left[open]) {
     padding-block: calc(var(--zone) + 0.5rem);
   }
   .monument-photo {
-    height: 50svh;
+    height: 38svh;
     margin-inline: calc(-1 * var(--page-gutter));
   }
+  .monument-copy .monument-sub,
+  .monument-links {
+    display: none !important;
+  }
+  .monument-copy .btn {
+    width: 100%;
+  }
   .monument-line {
-    font-size: 1.5rem;
+    font-size: 1.45rem;
+  }
+  .monument-panel {
+    gap: 1.25rem;
   }
   .monument-links {
     flex-direction: row;

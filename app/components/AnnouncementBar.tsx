@@ -6,7 +6,14 @@ interface Announcement {
 
 // Add announcements as JSX elements here.
 const ANNOUNCEMENTS: Announcement[] = [
-  { content: <>Free tracked shipping on orders over $50 · Delivered in 5–10 business days</> },
+  {
+    content: (
+      <>
+        Free tracked shipping on orders over $50
+        <span className="hidden sm:inline"> · Delivered in 5–10 business days</span>
+      </>
+    ),
+  },
 ];
 
 export function AnnouncementBar() {

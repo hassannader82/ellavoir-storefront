@@ -103,7 +103,7 @@ export const loader = withStorefrontRateLimit(async ({ context }: Route.LoaderAr
 });
 
 function firstSentences(text: string, max: number) {
-  const clean = text.replace(/\s+/g, " ").trim();
+  const clean = text.replace(/\s+/g, " ").replace(/^description\s*/i, "").trim();
   if (clean.length <= max) return clean;
   const cut = clean.slice(0, max);
   const stop = cut.lastIndexOf(". ");
@@ -166,11 +166,11 @@ function Monument({ pieces }: { pieces: Piece[] }) {
             <p className="font-heading monument-line">{panel.line}</p>
             {index === 0 ? (
               <>
-                <p className="mt-5 max-w-[36ch]">
+                <p className="monument-sub mt-5 max-w-[36ch]">
                   Necklaces, earrings, rings and bracelets from $39, with free tracked shipping
                   over $50.
                 </p>
-                <div className="mt-8">
+                <div className="mt-6 md:mt-8">
                   <Link to={panel.link.to} className="btn btn-ink">
                     {panel.link.label} <Arrow />
                   </Link>
@@ -383,8 +383,7 @@ function PriceList({ pieces }: { pieces: Piece[] }) {
           The full collection
         </h2>
         <p className="max-w-[44ch]">
-          Every piece we make, with its price. Point to a name to see it, select it to read
-          more.
+          Every piece we make, with its price. Select a name to see the piece up close.
         </p>
       </div>
       <div className="pricelist-body">

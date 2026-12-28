@@ -113,9 +113,11 @@ export function Header({ shopInfo }: { shopInfo: StorefrontShop }) {
         </Link>
 
         <div className="flex items-center justify-end gap-0 md:gap-1">
-          <Link to="/collections/all" className="nav-link me-4 hidden lg:inline-flex">
-            Shop all
-          </Link>
+          <span className="me-4 hidden lg:inline">
+            <Link to="/collections/all" className="nav-link">
+              Shop all
+            </Link>
+          </span>
           <Link
             to="/search"
             className={iconButton}
@@ -127,9 +129,11 @@ export function Header({ shopInfo }: { shopInfo: StorefrontShop }) {
           >
             <IconSearch />
           </Link>
-          <Link to="/account" className={`${iconButton} hidden sm:inline-flex`} aria-label="Account">
-            <IconAccount />
-          </Link>
+          <span className="hidden sm:inline">
+            <Link to="/account" className={iconButton} aria-label="Account">
+              <IconAccount />
+            </Link>
+          </span>
           <Link
             to="/cart"
             className={iconButton}
