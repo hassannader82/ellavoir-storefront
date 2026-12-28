@@ -3,11 +3,13 @@ import { useState } from "react";
 import { Link } from "react-router";
 
 import { EllavoirLogo } from "~/components/EllavoirLogo";
+import { PaymentMarks } from "~/components/PaymentMarks";
 import { useCartForm } from "~/lib/cart";
 import { openCartDrawer } from "~/lib/cart-drawer";
 import {
   ABOUT_PICK,
   CATEGORY_ORDER,
+  FILMSTRIP,
   HERO_PANELS,
   MATERIALS,
   materialOf,
@@ -144,7 +146,7 @@ function Monument({ pieces }: { pieces: Piece[] }) {
 
       {panels.map((panel, index) => (
         <div key={panel.pick.handle} className={`monument-panel monument-panel-${index + 1}`}>
-          <div className="monument-photo bg-surface-secondary">
+          <div className="monument-photo bg-surface-secondary" data-reveal-self>
             {panel.found ? (
               <img
                 src={sized(panel.found.image.url, 1400)}
@@ -311,6 +313,54 @@ function Showcase({ pieces }: { pieces: Piece[] }) {
   );
 }
 
+/* ─── 2b. The pieces as worn, drifting past ── */
+
+function Filmstrip({ pieces }: { pieces: Piece[] }) {
+  const frames = FILMSTRIP.map((p) => pick(pieces, p)).filter(
+    (frame): frame is { piece: Piece; image: Img } => Boolean(frame),
+  );
+  if (frames.length < 4) return null;
+  return (
+    <section aria-labelledby="worn-title" className="filmstrip">
+      <div className="filmstrip-head" data-reveal>
+        <h2 id="worn-title" className="type-heading-xl">
+          As it is worn
+        </h2>
+        <Link to="/collections/all" className="text-link">
+          Shop every piece <Arrow />
+        </Link>
+      </div>
+      <div className="filmstrip-track">
+        {[0, 1].map((copy) => (
+          <ul key={copy} role="list" className="filmstrip-row" aria-hidden={copy === 1}>
+            {frames.map(({ piece, image }) => (
+              <li key={`${copy}-${piece.handle}`}>
+                <Link
+                  to={`/products/${piece.handle}`}
+                  className="filmstrip-frame"
+                  tabIndex={copy === 1 ? -1 : undefined}
+                >
+                  <img
+                    src={sized(image.url, 700)}
+                    alt={copy === 1 ? "" : (image.altText ?? `${piece.title}, worn`)}
+                    width={700}
+                    height={875}
+                    loading="lazy"
+                  />
+                  <span className="filmstrip-caption">
+                    <span className="font-heading">{piece.title}</span>
+                    <span>{formatPrice(piece.price)}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 /* ─── 3. The collection as a jeweller's price list ── */
 
 function PriceList({ pieces }: { pieces: Piece[] }) {
@@ -436,72 +486,101 @@ function House({ pieces }: { pieces: Piece[] }) {
   );
 }
 
-/* ─── 5. The promise, as three columns of names ── */
+/* ─── 5. The promise, drawn: each pledge animates as it comes into view ── */
 
-const PROMISES: { group: string; items: [string, string][] }[] = [
+function DrawRoute() {
+  return (
+    <svg viewBox="0 0 320 200" className="promise-art" aria-hidden="true">
+      <path className="draw" pathLength={1} d="M30 160 C 90 40, 230 40, 290 150" />
+      <path className="draw dotted" pathLength={1} d="M30 172 H 290" />
+      <circle className="draw" pathLength={1} cx="30" cy="160" r="6" />
+      <path className="draw" pathLength={1} d="M290 128 a14 14 0 1 1 0.1 0 M290 142 L290 162" />
+      <g className="parcel">
+        <rect x="-11" y="-9" width="22" height="18" />
+        <path d="M-11 -2 H11 M0 -9 V9" />
+      </g>
+    </svg>
+  );
+}
+
+function DrawBox() {
+  return (
+    <svg viewBox="0 0 320 200" className="promise-art" aria-hidden="true">
+      <path className="draw" pathLength={1} d="M100 96 H220 V178 H100 Z" />
+      <path className="draw" pathLength={1} d="M160 96 V178" />
+      <g className="lid">
+        <path className="draw" pathLength={1} d="M92 78 H228 V96 H92 Z" />
+        <path className="draw" pathLength={1} d="M160 78 C 140 50, 118 62, 136 78 M160 78 C 180 50, 202 62, 184 78" />
+      </g>
+      <g className="spark">
+        <path d="M160 34 l9 7 -9 13 -9 -13 z" />
+      </g>
+    </svg>
+  );
+}
+
+function DrawLock() {
+  return (
+    <svg viewBox="0 0 320 200" className="promise-art" aria-hidden="true">
+      <path className="draw" pathLength={1} d="M120 100 H200 V176 H120 Z" />
+      <path className="draw shackle" pathLength={1} d="M136 100 V78 a24 24 0 0 1 48 0 V100" />
+      <circle className="draw" pathLength={1} cx="160" cy="132" r="7" />
+      <path className="draw" pathLength={1} d="M160 139 V152" />
+      <g className="card">
+        <rect x="214" y="58" width="70" height="44" />
+        <path d="M214 70 H284 M224 90 H246" />
+      </g>
+    </svg>
+  );
+}
+
+const PLEDGES = [
   {
-    group: "Delivery",
-    items: [
-      ["Tracked to your door", "Every parcel carries a tracking number from the day it ships."],
-      ["5–10 business days", "Most orders arrive within two weeks, wherever you are."],
-      ["Free over $50", "Orders of $50 or more ship at no cost to you."],
-      ["$8.99 below $50", "One flat rate, whatever you add to the bag."],
-    ],
+    title: "Tracked to your door",
+    text: "Every parcel leaves with a tracking number and arrives in 5–10 business days, wherever you are.",
+    details: ["Free on orders over $50", "Flat $8.99 below $50", "Tracking sent by email"],
+    art: <DrawRoute />,
   },
   {
-    group: "Presentation",
-    items: [
-      ["The Ellavoir box", "Each piece is packed in packaging printed with our name."],
-      ["Ready to give", "Send it straight to someone else, beautifully wrapped."],
-      ["Kept separately", "Each piece travels on its own, so chains never tangle."],
-    ],
+    title: "Wrapped to be given",
+    text: "Each piece travels in packaging printed with our name, ready to keep or to hand to someone else.",
+    details: ["The Ellavoir box", "Packed piece by piece", "No price inside the parcel"],
+    art: <DrawBox />,
   },
   {
-    group: "Checkout",
-    items: [
-      ["PayPal", "Pay with your PayPal balance or account."],
-      ["Cards through PayPal", "Visa and Mastercard, without opening an account."],
-      ["Prices in US dollars", "What you see is what you pay, before any local duties."],
-      ["Secure checkout", "Payment is handled on Shopify's own secure checkout."],
-    ],
+    title: "Paid in confidence",
+    text: "Checkout runs on Shopify's secure checkout. Pay with PayPal, or with your card through PayPal.",
+    details: ["PayPal, Visa, Mastercard", "Prices in US dollars", "Your details never touch this site"],
+    art: <DrawLock />,
   },
 ];
 
 function PromiseSection() {
-  const [active, setActive] = useState(PROMISES[0].items[0]);
   return (
     <section aria-labelledby="promise-title" className="promise">
-      <h2 id="promise-title" className="type-heading-xl">
-        The Ellavoir promise
-      </h2>
-      <div className="promise-grid">
-        {PROMISES.map((column) => (
-          <div key={column.group} className="promise-col" data-reveal>
-            <h3 className="font-heading promise-group">{column.group}</h3>
-            <ul role="list">
-              {column.items.map((item) => (
-                <li key={item[0]}>
-                  <button
-                    type="button"
-                    className="promise-item"
-                    aria-pressed={active[0] === item[0]}
-                    onMouseEnter={() => setActive(item)}
-                    onFocus={() => setActive(item)}
-                    onClick={() => setActive(item)}
-                  >
-                    {item[0]}
-                  </button>
-                  <span className="promise-inline">{item[1]}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-        <p className="promise-detail font-heading" aria-live="polite">
-          <span className="block">{active[0]}</span>
-          <span className="text-on-surface-secondary block">{active[1]}</span>
+      <div className="promise-head" data-reveal>
+        <h2 id="promise-title" className="type-heading-xl">
+          The Ellavoir promise
+        </h2>
+        <p className="text-champagne max-w-[40ch]">
+          Three things we keep to with every order, from the moment you choose a piece.
         </p>
       </div>
+      <ol className="promise-grid">
+        {PLEDGES.map((pledge) => (
+          <li key={pledge.title} className="promise-card" data-reveal>
+            {pledge.art}
+            <h3 className="font-heading promise-title">{pledge.title}</h3>
+            <p className="promise-text">{pledge.text}</p>
+            <ul role="list" className="promise-details">
+              {pledge.details.map((detail) => (
+                <li key={detail}>{detail}</li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ol>
+      <PaymentMarks tone="dark" className="promise-pay" />
     </section>
   );
 }
@@ -562,6 +641,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
     <main className="home flex-1" id="main-content" tabIndex={-1}>
       <Monument pieces={pieces} />
       <Showcase pieces={pieces} />
+      <Filmstrip pieces={pieces} />
       <PriceList pieces={pieces} />
       <House pieces={pieces} />
       <PromiseSection />

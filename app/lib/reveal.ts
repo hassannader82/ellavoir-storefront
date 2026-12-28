@@ -11,7 +11,7 @@ export function useReveal() {
     const root = document.documentElement;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     root.classList.add("motion-ready");
-    const blocks = document.querySelectorAll<HTMLElement>("[data-reveal]:not(.is-in)");
+    const blocks = document.querySelectorAll<HTMLElement>("[data-reveal]:not(.is-in), [data-reveal-self]:not(.is-in)");
     if (!("IntersectionObserver" in window)) {
       blocks.forEach((block) => block.classList.add("is-in"));
       return;

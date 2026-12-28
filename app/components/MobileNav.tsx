@@ -1,6 +1,9 @@
 import { Link } from "react-router";
 
 import { NAV_LINKS } from "~/lib/nav";
+
+import { EllavoirLogo } from "./EllavoirLogo";
+import { IconClose, IconMenu } from "./Icons";
 import { closeMobileNavDrawer, MOBILE_NAV_DRAWER_ID, openDialogFallback } from "~/lib/cart-drawer";
 
 export function MobileNav() {
@@ -19,7 +22,8 @@ export function MobileNav() {
             id="mobile-nav-title"
             aria-live="polite"
           >
-            Menu
+            <span className="sr-only">Menu</span>
+            <EllavoirLogo decorative className="h-[14px] w-auto" />
           </span>
           <button
             type="button"
@@ -29,7 +33,7 @@ export function MobileNav() {
             aria-label="Close"
             onClick={() => closeMobileNavDrawer()}
           >
-            <img src="/icons/icon-x.svg" alt="" className="size-5" aria-hidden="true" />
+            <IconClose />
           </button>
         </div>
         <div className="flex-1 overflow-y-auto p-4">
@@ -39,7 +43,7 @@ export function MobileNav() {
                 <li key={item.to}>
                   <Link
                     to={item.to}
-                    className="font-heading text-on-surface flex min-h-14 items-center text-2xl font-normal no-underline hover:opacity-70 motion-safe:transition-opacity"
+                    className="mobile-nav-link font-heading text-on-surface flex min-h-16 items-center text-[2rem] font-normal no-underline"
                     onClick={() => closeMobileNavDrawer()}
                   >
                     {item.label}
@@ -48,6 +52,11 @@ export function MobileNav() {
               ))}
             </ul>
           </nav>
+          <div className="text-on-surface-secondary mt-10 grid gap-3 text-sm">
+            <Link to="/account" onClick={() => closeMobileNavDrawer()}>My account</Link>
+            <a href="mailto:hello@ellavoir.com">hello@ellavoir.com</a>
+            <p>Free tracked shipping over $50</p>
+          </div>
         </div>
       </div>
     </dialog>
@@ -67,7 +76,7 @@ export function MobileNavTrigger() {
       data-testid="nav-trigger"
       onClick={() => openDialogFallback(MOBILE_NAV_DRAWER_ID)}
     >
-      <img src="/icons/icon-menu.svg" alt="" className="size-5" aria-hidden="true" />
+      <IconMenu />
     </button>
   );
 }

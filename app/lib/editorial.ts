@@ -64,3 +64,19 @@ export function materialOf(title: string): string {
 }
 
 export const CATEGORY_ORDER = ["Necklaces", "Earrings", "Rings", "Bracelets"] as const;
+
+/** Photographs of the pieces as worn, for the moving filmstrip. */
+export const FILMSTRIP: EditorialPick[] = [
+  { handle: "golden-hour-layers-necklace-9068", image: 2 },
+  { handle: "pearl-whisper-bracelet-4870", image: 1 },
+  { handle: "starlit-pearl-dreams-ring-9562", image: 3 },
+  { handle: "lattice-dreams-hoops-6325", image: 5 },
+  { handle: "golden-arc-necklace-4181", image: 2 },
+  { handle: "bloom-pearl-studs-6867", image: 2 },
+  { handle: "mystic-pearl-pendant-9253", image: 2 },
+  { handle: "baroque-pearl-crown-ring-5890", image: 4 },
+  { handle: "golden-crescent-layer-set-2707", image: 1 },
+  { handle: "pearl-glow-drop-earrings-3235", image: 4 },
+  { handle: "golden-pearl-chain-bracelet-3683", image: 4 },
+  { handle: "stardust-pearl-drop-earrings-5701", image: 4 },
+];

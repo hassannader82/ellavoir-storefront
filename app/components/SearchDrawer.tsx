@@ -18,6 +18,9 @@ import type { NavigateOptions } from "react-router";
 import { SEARCH_DRAWER_ID, closeSearchDrawer } from "~/lib/cart-drawer";
 import { formatPrice } from "~/lib/money";
 import { describeSuggestions } from "~/lib/predictive-search";
+import { NAV_LINKS } from "~/lib/nav";
+
+import { IconClose, IconSearch } from "./Icons";
 import { routeTemplates } from "~/lib/route-templates";
 
 const SEARCH_PAGE_PATH = "/search";
@@ -64,7 +67,7 @@ function SearchDialog() {
       }}
     >
       <div className="flex h-full flex-col">
-        <div className="flex shrink-0 items-center gap-2 py-2 ps-4 pe-2">
+        <div className="flex shrink-0 items-center gap-3 px-6 pt-8 pb-4">
           <h2 id={TITLE_ID} className="sr-only">
             Search
           </h2>
@@ -79,18 +82,18 @@ function SearchDialog() {
               Search products
             </label>
             <span
-              className="text-on-surface-secondary pointer-events-none absolute start-3 top-1/2 inline-flex size-5 -translate-y-1/2"
+              className="text-on-surface pointer-events-none absolute start-0 top-1/2 inline-flex size-6 -translate-y-1/2"
               aria-hidden="true"
             >
-              <img src="/icons/icon-search.svg" alt="" className="size-5" />
+              <IconSearch className="size-6" />
             </span>
             <input
               ref={inputRef}
               {...register("query", {
                 id: INPUT_ID,
-                placeholder: "Search",
+                placeholder: "Search pearls, gold, rings…",
                 "aria-controls": RESULTS_ID,
-                className: "h-11 w-full ps-10",
+                className: "search-input",
                 onKeyDown: (event) => {
                   // Chromium spends the first Escape on clearing a type=search
                   // input, which would stop the dialog's own Escape handling.
@@ -109,7 +112,7 @@ function SearchDialog() {
             aria-label="Close"
             onClick={() => closeSearchDrawer()}
           >
-            <img src="/icons/icon-x.svg" alt="" className="size-5" aria-hidden="true" />
+            <IconClose />
           </button>
         </div>
         <SearchSuggestions />
@@ -130,7 +133,7 @@ function SearchSuggestions() {
   const replace = createPath(location) === createPath(resultsPath);
 
   return (
-    <div id={RESULTS_ID} className="flex-1 overflow-y-auto p-4" aria-busy={status === "loading"}>
+    <div id={RESULTS_ID} className="flex-1 overflow-y-auto px-6 pb-8" aria-busy={status === "loading"}>
       <p role="status" aria-live="polite" aria-atomic="true" className="sr-only">
         {describeSuggestions(state)}
       </p>
@@ -154,7 +157,7 @@ type SuggestionsBodyProps = Pick<PredictiveSearchState, "status" | "result">;
 function SuggestionsBody({ status, result }: SuggestionsBodyProps) {
   switch (status) {
     case "idle":
-      return null;
+      return <SearchStart />;
     case "error":
       return (
         <p role="alert" className="text-critical text-sm">
@@ -201,7 +204,7 @@ function SuggestionLink({ product, term }: { product: PredictiveSearchProductIte
   return (
     <Link
       to={getPredictiveSearchItemUrl(product, { routes: routeTemplates, term })}
-      className="hover:bg-surface-secondary focus-visible:outline-accent flex items-center gap-3 rounded p-2 no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition-colors"
+      className="search-hit hover:bg-surface-secondary focus-visible:outline-accent flex items-center gap-4 p-2 no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition-colors"
       onClick={() => closeSearchDrawer()}
     >
       {image !== null ? (
@@ -210,14 +213,14 @@ function SuggestionLink({ product, term }: { product: PredictiveSearchProductIte
           alt={image.altText ?? ""}
           width={48}
           height={48}
-          className="bg-surface-secondary size-12 shrink-0 rounded object-cover"
+          className="bg-surface-secondary h-20 w-16 shrink-0 object-cover"
           loading="lazy"
         />
       ) : (
-        <span className="bg-surface-secondary size-12 shrink-0 rounded" aria-hidden="true" />
+        <span className="bg-surface-secondary h-20 w-16 shrink-0" aria-hidden="true" />
       )}
       <span className="flex min-w-0 flex-col">
-        <span className="type-body-sm text-on-surface line-clamp-2 font-medium">
+        <span className="font-heading text-on-surface line-clamp-2 text-[1.25rem] leading-tight">
           {product.title}
         </span>
         {variant !== null ? (
@@ -225,5 +228,22 @@ function SuggestionLink({ product, term }: { product: PredictiveSearchProductIte
         ) : null}
       </span>
     </Link>
+  );
+}
+
+function SearchStart() {
+  return (
+    <div className="search-start">
+      <p className="text-on-surface-secondary">Browse by piece</p>
+      <ul role="list" className="mt-4 grid gap-1">
+        {NAV_LINKS.map((item) => (
+          <li key={item.to}>
+            <Link to={item.to} className="search-suggestion" onClick={() => closeSearchDrawer()}>
+              {item.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

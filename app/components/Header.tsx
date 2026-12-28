@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useLocation } from "react-router";
+import { Link } from "react-router";
 
 import { useCart } from "~/lib/cart";
 import { CART_DRAWER_ID, SEARCH_DRAWER_ID, openDialogFromLinkClick } from "~/lib/cart-drawer";
@@ -7,12 +7,13 @@ import { NAV_LINKS } from "~/lib/nav";
 import type { StorefrontShop } from "~/lib/storefront-shop";
 
 import { EllavoirLogo } from "./EllavoirLogo";
+import { IconAccount, IconBag, IconSearch } from "./Icons";
 import { MobileNav, MobileNavTrigger } from "./MobileNav";
 
 
 
 function cartCountLabel(count: number) {
-  return count === 1 ? "Cart (1 item)" : `Cart (${count} items)`;
+  return count === 1 ? "Bag (1 piece)" : `Bag (${count} pieces)`;
 }
 
 function liveCartCountLabel(count: number) {
@@ -46,92 +47,104 @@ function useCartCountAnnouncement(totalQuantity: number, loading: boolean): stri
   return changed ? liveCartCountLabel(totalQuantity) : "";
 }
 
+/** Hides the bar slowly while the reader scrolls down and brings it back on the way up. */
+function useHideOnScroll() {
+  const [hidden, setHidden] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    let last = window.scrollY;
+    let ticking = false;
+    const update = () => {
+      const y = window.scrollY;
+      setScrolled(y > 8);
+      if (y < 160) setHidden(false);
+      else if (y > last + 6) setHidden(true);
+      else if (y < last - 6) setHidden(false);
+      last = y;
+      ticking = false;
+    };
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(update);
+      }
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  return { hidden, scrolled };
+}
+
+const iconButton =
+  "header-icon focus-visible:outline-accent relative inline-flex h-11 w-11 cursor-pointer items-center justify-center focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2";
+
 export function Header({ shopInfo }: { shopInfo: StorefrontShop }) {
   const totalQuantity = useCart((state) => state.data.totalQuantity);
   // During the first load the count covers only changes made so far, so show none.
   const loading = useCart((state) => state.loading);
   const cartCountAnnouncement = useCartCountAnnouncement(totalQuantity, loading);
-  // On the home page the name itself is the monument, so the bar carries no logo.
-  const isHome = useLocation().pathname === "/";
+  const { hidden, scrolled } = useHideOnScroll();
 
   return (
-    <header className="bg-surface sticky top-0 z-40">
-      <div
-        className="max-w-page px-margin mx-auto flex h-16 w-full items-center justify-between"
-        data-header-nav-group
-      >
-        <div className="flex min-w-0 flex-1 items-center gap-2 pe-3 md:max-w-60 md:flex-none md:pe-0">
-          <div className="-ms-2 hidden shrink-0 max-md:block" data-hamburger-wrapper>
+    <header
+      className={`site-header ${hidden ? "is-hidden" : ""} ${scrolled ? "is-scrolled" : ""}`}
+      data-header
+    >
+      <div className="site-header-inner" data-header-nav-group>
+        <div className="flex min-w-0 items-center">
+          <div className="-ms-2 md:hidden" data-hamburger-wrapper>
             <MobileNavTrigger />
           </div>
-          <Link
-            to="/"
-            aria-label={`${shopInfo.name} home`}
-            className="text-on-surface focus-visible:outline-accent inline-flex min-w-0 items-center rounded-sm no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-          >
-            {isHome ? (
-              <span className="text-[0.95rem]">Ellavoir</span>
-            ) : (
-              <EllavoirLogo className="h-[16px] w-auto md:h-[20px]" title={shopInfo.name} />
-            )}
-          </Link>
+          <nav aria-label="Main navigation" className="hidden items-center gap-8 md:flex" data-desktop-nav>
+            {NAV_LINKS.slice(0, 4).map((item) => (
+              <Link key={item.to} to={item.to} className="nav-link">
+                {item.label}
+              </Link>
+            ))}
+          </nav>
         </div>
 
-        <nav
-          aria-label="Main navigation"
-          className="mx-8 hidden min-w-0 flex-1 items-center justify-center gap-9 overflow-x-auto md:flex"
-          data-desktop-nav
+        <Link
+          to="/"
+          aria-label={`${shopInfo.name} home`}
+          className="site-header-logo focus-visible:outline-accent text-on-surface focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4"
         >
-          {NAV_LINKS.map((item) => (
-            <Link
-              key={item.to}
-              to={item.to}
-              className="text-on-surface focus-visible:outline-accent shrink-0 rounded-sm text-[0.95rem] font-normal whitespace-nowrap no-underline decoration-1 underline-offset-[6px] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-            >
-              {item.label}
-            </Link>
-          ))}
-        </nav>
+          <EllavoirLogo className="h-[15px] w-auto md:h-[19px]" title={shopInfo.name} />
+        </Link>
 
-        <div className="flex shrink-0 items-center gap-0">
+        <div className="flex items-center justify-end gap-0 md:gap-1">
+          <Link to="/collections/all" className="nav-link me-4 hidden lg:inline-flex">
+            Shop all
+          </Link>
           <Link
             to="/search"
-            className="button-icon focus-visible:outline-accent inline-flex h-11 w-11 cursor-pointer items-center justify-center gap-2 rounded font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition-[color,background-color,border-color,transform] motion-safe:active:scale-[0.97]"
+            className={iconButton}
             aria-label="Search"
             aria-controls={SEARCH_DRAWER_ID}
             aria-haspopup="dialog"
             data-testid="search-trigger"
             onClick={(event) => openDialogFromLinkClick(event, SEARCH_DRAWER_ID)}
           >
-            <img src="/icons/icon-search.svg" alt="" className="size-5" aria-hidden="true" />
+            <IconSearch />
           </Link>
-          <Link
-            to="/account"
-            className="text-on-surface focus-visible:outline-accent inline-flex h-11 w-11 items-center justify-center rounded hover:opacity-70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition-opacity"
-            aria-label="Account"
-          >
-            <img src="/icons/icon-user.svg" alt="" className="size-5" aria-hidden="true" />
+          <Link to="/account" className={`${iconButton} hidden sm:inline-flex`} aria-label="Account">
+            <IconAccount />
           </Link>
           <Link
             to="/cart"
-            className="text-on-surface focus-visible:outline-accent relative inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded hover:opacity-70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition motion-safe:active:scale-[0.97]"
-            aria-label={loading ? "Cart" : cartCountLabel(totalQuantity)}
+            className={iconButton}
+            aria-label={loading ? "Bag" : cartCountLabel(totalQuantity)}
             aria-controls={CART_DRAWER_ID}
             aria-haspopup="dialog"
             data-testid="cart-trigger"
             onClick={(event) => openDialogFromLinkClick(event, CART_DRAWER_ID)}
           >
-            <span
-              className="relative inline-flex size-5 shrink-0 items-center justify-center"
-              aria-hidden="true"
-            >
-              <img src="/icons/icon-cart.svg" alt="" className="size-5" />
-              {!loading && totalQuantity > 0 ? (
-                <span className="bg-interactive text-interactive-text absolute end-0 top-0 flex h-5 min-w-5 translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full px-1 text-xs font-medium">
-                  {displayCount(totalQuantity)}
-                </span>
-              ) : null}
-            </span>
+            <IconBag />
+            {!loading && totalQuantity > 0 ? (
+              <span className="bag-count" key={totalQuantity} aria-hidden="true">
+                {displayCount(totalQuantity)}
+              </span>
+            ) : null}
           </Link>
           <span aria-live="polite" aria-atomic="true" className="sr-only">
             {cartCountAnnouncement}

@@ -1,5 +1,4 @@
-import { ShopPayButton } from "@shopify/hydrogen/react";
-import { useEffect, useMemo, useState, type SubmitEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type SubmitEvent } from "react";
 import { Link } from "react-router";
 
 import { useCart, useCartForm } from "~/lib/cart";
@@ -7,6 +6,8 @@ import { closeCartDrawer, configureOpenCartAction, CART_DRAWER_ID } from "~/lib/
 import { formatPrice } from "~/lib/money";
 
 import { publishCartViewed } from "./AnalyticsTrackers";
+import { IconCheck, IconClose, IconLock } from "./Icons";
+import { PaymentMarks } from "./PaymentMarks";
 
 function CartErrorBanner() {
   const errors = useCart((state) => state.errors);
@@ -124,7 +125,7 @@ export function CartLineItem({
       data-testid="cart-line"
       {...(pending ? { "aria-busy": "true" } : {})}
     >
-      <div className="bg-surface-secondary size-20 shrink-0 overflow-hidden">
+      <div className="bg-surface-secondary h-24 w-20 shrink-0 overflow-hidden">
         {merchandise?.image ? (
           <img
             src={merchandise.image.url}
@@ -135,7 +136,7 @@ export function CartLineItem({
         ) : null}
       </div>
       <div className="min-w-0 flex-1">
-        <p className="type-body-sm text-on-surface font-medium">
+        <p className="font-heading text-on-surface text-[1.2rem] leading-tight">
           {product?.handle ? (
             <Link to={`/products/${product.handle}`} className="text-on-surface no-underline">
               {product.title ?? merchandise?.title ?? "Product"}
@@ -193,10 +194,10 @@ export function CartLineItem({
             type="submit"
             {...register("remove")}
             disabled={unconfirmed}
-            className="text-on-surface-secondary hover:text-on-surface inline-flex size-11 items-center justify-center rounded disabled:cursor-not-allowed disabled:opacity-50 motion-safe:transition-[color,transform] motion-safe:active:scale-[0.90]"
+            className="text-on-surface-secondary hover:text-on-surface ms-auto inline-flex h-11 items-center justify-center disabled:cursor-not-allowed disabled:opacity-50"
             aria-label={`Remove ${product?.title ?? merchandise?.title ?? "item"}`}
           >
-            <img src="/icons/icon-trash.svg" alt="" className="size-5" aria-hidden="true" />
+            <span className="text-sm underline underline-offset-4">Remove</span>
           </button>
         </form>
         {lineError?.userErrors.length ? (
@@ -209,20 +210,106 @@ export function CartLineItem({
   );
 }
 
+const FREE_SHIPPING = 50;
+
+function FreeShippingMeter({ amount, currencyCode }: { amount: number; currencyCode: string }) {
+  const left = Math.max(0, FREE_SHIPPING - amount);
+  const ratio = Math.min(1, amount / FREE_SHIPPING);
+  return (
+    <div className="bag-meter">
+      <p>
+        {left > 0 ? (
+          <>
+            You are {formatPrice({ amount: left.toFixed(2), currencyCode })} away from free tracked
+            shipping.
+          </>
+        ) : (
+          <>Your order ships free, with tracking.</>
+        )}
+      </p>
+      <div
+        className="bag-meter-track"
+        role="progressbar"
+        aria-label="Progress to free shipping"
+        aria-valuemin={0}
+        aria-valuemax={FREE_SHIPPING}
+        aria-valuenow={Math.min(amount, FREE_SHIPPING)}
+      >
+        <span style={{ transform: `scaleX(${ratio})` }} />
+      </div>
+    </div>
+  );
+}
+
+type LineLike = CartLineView & { merchandise?: CartLineView["merchandise"] & { id?: string } };
+
+/** The piece just added is shown large at the top of the bag. */
+function useFeaturedLine(lines: LineLike[]) {
+  const seen = useRef<Map<string, number> | null>(null);
+  const [featured, setFeatured] = useState<string | null>(null);
+  useEffect(() => {
+    const now = new Map<string, number>();
+    for (const line of lines) {
+      const key = line.merchandise?.id ?? line.id;
+      now.set(key, (now.get(key) ?? 0) + line.quantity);
+    }
+    if (seen.current) {
+      for (const [key, qty] of now) {
+        if (qty > (seen.current.get(key) ?? 0)) setFeatured(key);
+      }
+    }
+    seen.current = now;
+  }, [lines]);
+  const key = featured ?? null;
+  return lines.find((line) => (line.merchandise?.id ?? line.id) === key) ?? null;
+}
+
+function FeaturedPiece({ line }: { line: LineLike }) {
+  const merchandise = line.merchandise;
+  const product = merchandise?.product;
+  const title = product?.title ?? merchandise?.title ?? "Your piece";
+  return (
+    <div className="bag-featured" key={line.merchandise?.id ?? line.id}>
+      <p className="bag-added">
+        <IconCheck /> Added to your bag
+      </p>
+      <div className="bag-featured-frame">
+        {merchandise?.image ? (
+          <img src={`${merchandise.image.url}${merchandise.image.url.includes("?") ? "&" : "?"}width=900`} alt={merchandise.image.altText ?? title} />
+        ) : null}
+      </div>
+      <div className="mt-4 flex items-baseline justify-between gap-4">
+        <p className="font-heading text-[1.6rem] leading-tight">
+          {product?.handle ? <Link to={`/products/${product.handle}`}>{title}</Link> : title}
+        </p>
+        <p className="shrink-0">{formatPrice(line.cost.totalAmount)}</p>
+      </div>
+    </div>
+  );
+}
+
 function CartLines() {
   const loading = useCart((state) => state.loading);
-  const lines = useCart((state) => state.data.lines.nodes);
+  const lines = useCart((state) => state.data.lines.nodes) as LineLike[];
+  const featured = useFeaturedLine(lines);
 
   if (lines.length === 0) {
     if (loading) {
-      return <p className="text-on-surface-secondary type-body-sm">Loading cart…</p>;
+      return <p className="text-on-surface-secondary type-body-sm">Opening your bag…</p>;
     }
     return (
-      <div className="flex h-full flex-col items-center justify-center text-center">
-        <p className="text-on-surface font-medium">Your cart is empty.</p>
-        <p className="text-on-surface-secondary mt-2 text-sm">
-          Looks like you haven&apos;t added anything to your cart yet.
+      <div className="bag-empty">
+        <p className="font-heading text-[2rem] leading-tight">Your bag is waiting.</p>
+        <p className="text-on-surface-secondary mt-3">
+          Start with a piece you would wear every day.
         </p>
+        <Link
+          to="/collections/all"
+          className="btn btn-ink mt-8"
+          onClick={() => closeCartDrawer()}
+        >
+          Discover the collection
+        </Link>
       </div>
     );
   }
@@ -230,15 +317,15 @@ function CartLines() {
   // A change made during the first load shows before the rest of the cart arrives.
   return (
     <>
-      <ul role="list" className="divide-border -mt-4 divide-y">
+      {featured ? <FeaturedPiece line={featured} /> : null}
+      {featured ? <h3 className="bag-subhead">In your bag</h3> : null}
+      <ul role="list" className="grid gap-2">
         {lines.map((line) => (
           <CartLineItem key={line.id} line={line} emptyCartFocusId="cart-drawer-title" />
         ))}
       </ul>
       {loading ? (
-        <p className="text-on-surface-secondary type-body-sm mt-4">
-          Loading the rest of your cart…
-        </p>
+        <p className="text-on-surface-secondary type-body-sm mt-4">Loading the rest of your bag…</p>
       ) : null}
     </>
   );
@@ -252,36 +339,33 @@ function CartFooter() {
   const isPending = hasPendingCost(pending) || revalidating;
 
   if (!hasLines) return null;
+  const total = cart.cost.totalAmount;
 
   return (
-    <div className="border-border shrink-0 border-t p-4">
-      <div className="flex flex-col gap-3">
-        <div className="flex items-center justify-between" aria-busy={isPending}>
-          <span className="text-on-surface text-sm font-medium">
-            Estimated total
-            {isPending ? <span aria-hidden="true"> (updating)</span> : null}
-          </span>
-          <span
-            className={`text-on-surface text-base font-medium ${isPending ? "text-on-surface-secondary" : ""}`}
-          >
-            {formatPrice(cart.cost.totalAmount)}
-          </span>
-        </div>
-        <p className="text-on-surface-secondary text-xs">
-          Taxes and shipping calculated at checkout
-        </p>
-        {cart.checkoutUrl ? (
-          <>
-            <ShopPayButton width="100%" borderRadius="8px" />
-            <a
-              href={cart.checkoutUrl}
-              className="rounded-button button-primary focus-visible:outline-accent inline-flex h-11 w-full items-center justify-center gap-2 px-4 text-sm font-medium no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition-[color,background-color,border-color,transform] motion-safe:active:scale-[0.97]"
-            >
-              Checkout
-            </a>
-          </>
-        ) : null}
+    <div className="bag-footer">
+      <FreeShippingMeter amount={Number(total.amount)} currencyCode={total.currencyCode} />
+      <div className="mt-5 flex items-baseline justify-between" aria-busy={isPending}>
+        <span>
+          Subtotal
+          {isPending ? <span aria-hidden="true"> (updating)</span> : null}
+        </span>
+        <span className={`font-heading text-[1.6rem] ${isPending ? "opacity-60" : ""}`}>
+          {formatPrice(total)}
+        </span>
       </div>
+      {cart.checkoutUrl ? (
+        <a href={cart.checkoutUrl} className="btn btn-ink mt-4 w-full">
+          <IconLock /> Checkout securely
+        </a>
+      ) : null}
+      <button
+        type="button"
+        className="text-link mx-auto mt-3 flex min-h-11"
+        onClick={() => closeCartDrawer()}
+      >
+        Continue shopping
+      </button>
+      <PaymentMarks className="mt-3 justify-center" />
     </div>
   );
 }
@@ -322,16 +406,20 @@ export function CartDrawer() {
         closedby="any"
       >
         <div className="flex h-full flex-col">
-          <div className="flex shrink-0 items-center py-2 ps-4">
+          <div className="flex shrink-0 items-center px-6 pt-5 pb-3">
             <div className="flex flex-1 items-center gap-2">
               <h2
                 id="cart-drawer-title"
                 tabIndex={-1}
-                className="text-on-surface text-lg font-medium"
+                className="font-heading text-on-surface text-[1.75rem]"
               >
-                Cart
+                Your bag
               </h2>
-              {loading ? null : <span className="cart-count-badge">{totalQuantity}</span>}
+              {loading ? null : (
+                <span className="text-on-surface-secondary text-sm">
+                  {totalQuantity} {totalQuantity === 1 ? "piece" : "pieces"}
+                </span>
+              )}
             </div>
             <button
               type="button"
@@ -341,11 +429,11 @@ export function CartDrawer() {
               aria-label="Close"
               onClick={() => closeCartDrawer()}
             >
-              <img src="/icons/icon-x.svg" alt="" className="size-5" aria-hidden="true" />
+              <IconClose />
             </button>
           </div>
           <CartErrorBanner />
-          <div className="flex-1 overflow-y-auto p-4">
+          <div className="flex-1 overflow-y-auto px-6 pb-6">
             <CartLines />
           </div>
           <CartFooter />
