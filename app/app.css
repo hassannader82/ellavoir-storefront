@@ -3175,3 +3175,9 @@ body:has(.disc) .list-invite {
   line-height: 1.55;
   color: rgb(216 199 168 / 0.8);
 }
+.care-address {
+  font-family: var(--font-heading);
+  font-size: 1.3rem;
+  line-height: 1.45;
+  color: var(--color-on-surface);
+}

@@ -90,7 +90,11 @@ export default function PolicyPage({ loaderData }: Route.ComponentProps) {
               <h2>{section.heading}</h2>
               {section.blocks.map((block, index) =>
                 Array.isArray(block) ? (
-                  <ul key={index} role="list" className="care-list">
+                  <ul
+                    key={index}
+                    role="list"
+                    className={section.heading === "Mailing address" ? "care-address" : "care-list"}
+                  >
                     {block.map((line) => (
                       <li key={line}>{line}</li>
                     ))}
