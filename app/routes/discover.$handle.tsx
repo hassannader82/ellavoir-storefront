@@ -150,9 +150,9 @@ export default function Discover({ loaderData }: Route.ComponentProps) {
           </p>
           {available && variant ? (
             <BuyButton variantId={variant.id} title={product.title} label="Add to bag" />
-          ) : (
-            <NotifyForm title={product.title} />
-          )}
+          ) : variant ? (
+            <NotifyForm title={product.title} variantId={variant.id} />
+          ) : null}
           <ul role="list" className="disc-assure">
             <li>Delivered in 5–10 business days</li>
             <li>30-day returns</li>

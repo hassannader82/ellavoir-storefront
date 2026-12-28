@@ -688,7 +688,7 @@ function AddToCart({
   const buttonText = addable ? "Add to bag" : selectedVariant ? "Sold out" : "Select options";
 
   if (selectedVariant && !selectedVariant.availableForSale) {
-    return <NotifyForm title={product.title} />;
+    return <NotifyForm title={product.title} variantId={selectedVariant.id} />;
   }
 
   return (

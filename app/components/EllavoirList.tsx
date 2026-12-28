@@ -111,7 +111,7 @@ export function ListInvite() {
 }
 
 /** For a piece that has sold out: the client leaves an email and hears when it returns. */
-export function NotifyForm({ title }: { title: string }) {
+export function NotifyForm({ title, variantId }: { title: string; variantId: string }) {
   const fetcher = useFetcher<Result>();
   const id = useId();
   const busy = fetcher.state !== "idle";
@@ -125,12 +125,11 @@ export function NotifyForm({ title }: { title: string }) {
       </p>
       {result?.ok ? (
         <p className="notify-done" role="status">
-          Thank you. We will write to you the moment the {title} returns, and your first order
-          ships free with <strong>{LIST_CODE}</strong>.
+          Thank you. We will write to you the moment the {title} returns.
         </p>
       ) : (
         <fetcher.Form method="post" action="/api/list" className="list-form list-light">
-          <input type="hidden" name="product" value={title} />
+          <input type="hidden" name="variant" value={variantId} />
           <p className="notify-text">Leave your email and we will tell you first when it returns.</p>
           <label htmlFor={`${id}-email`} className="sr-only">
             Email address
