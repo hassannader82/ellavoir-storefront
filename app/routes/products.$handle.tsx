@@ -12,7 +12,7 @@ import { ProductView } from "@shopify/hydrogen/react";
 import { useEffect, useMemo, useState, type MouseEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 
-import { ProductCard, PRODUCT_CARD_FRAGMENT } from "~/components/ProductCard";
+import { LuxeCard, type LuxePiece } from "~/components/LuxeCard";
 import { openCartDrawer } from "~/lib/cart-drawer";
 import { PaymentMarks } from "~/components/PaymentMarks";
 import { formatPrice, salePercent } from "~/lib/money";
@@ -68,6 +68,7 @@ const PRODUCT_QUERY = gql(
         handle
         title
         vendor
+        productType
         description
         descriptionHtml
         requiresSellingPlan
@@ -131,14 +132,33 @@ const PRODUCT_QUERY = gql(
           ...ProductVariantFields
         }
       }
-      products(first: 5) {
+      products(first: 24, sortKey: BEST_SELLING) {
         nodes {
-          ...ProductCard
+          handle
+          title
+          productType
+          availableForSale
+          images(first: 6) {
+            nodes {
+              url
+              altText
+            }
+          }
+          priceRange {
+            minVariantPrice {
+              amount
+              currencyCode
+            }
+          }
+          selectedOrFirstAvailableVariant {
+            id
+            availableForSale
+          }
         }
       }
     }
   `,
-  [PRODUCT_VARIANT_FRAGMENT, PRODUCT_CARD_FRAGMENT],
+  [PRODUCT_VARIANT_FRAGMENT],
 );
 
 export function meta({ matches, loaderData }: Route.MetaArgs) {
@@ -163,6 +183,66 @@ function leadSentence(text: string) {
   return first.length > 150 ? `${first.slice(0, first.lastIndexOf(" ", 147))}…` : first;
 }
 
+
+/** Plain text from a fragment of supplier HTML. */
+function textOf(html: string) {
+  return html
+    .replace(/<[^>]+>/g, "")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&#39;|&rsquo;|&#8217;/g, "’")
+    .replace(/&quot;/g, '"')
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/**
+ * Splits the supplier's description into what a jeweller would show: the story,
+ * the measurements, and the materials with a line about each.
+ */
+function parseDescription(html: string) {
+  const story: string[] = [];
+  const details: [string, string][] = [];
+  const materials: { name: string; text: string }[] = [];
+  const parts = html.split(/<h[1-6][^>]*>([\s\S]*?)<\/h[1-6]>/i);
+  // parts: [before, heading1, body1, heading2, body2, …]
+  const sections: { heading: string; paragraphs: string[] }[] = [];
+  const paragraphsOf = (body: string) =>
+    Array.from(body.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi), (match) => textOf(match[1] ?? "")).filter(
+      Boolean,
+    );
+  if (parts[0] && textOf(parts[0])) sections.push({ heading: "description", paragraphs: paragraphsOf(parts[0]) });
+  for (let index = 1; index < parts.length; index += 2) {
+    sections.push({
+      heading: textOf(parts[index] ?? "").toLowerCase(),
+      paragraphs: paragraphsOf(parts[index + 1] ?? ""),
+    });
+  }
+  for (const section of sections) {
+    if (section.heading.startsWith("detail") || section.heading.startsWith("size")) {
+      for (const line of section.paragraphs) {
+        const [label, ...rest] = line.split(":");
+        if (rest.length) details.push([label.trim(), rest.join(":").trim()]);
+        else story.push(line);
+      }
+    } else if (section.heading.startsWith("material")) {
+      for (let index = 0; index < section.paragraphs.length; index += 1) {
+        const name = section.paragraphs[index] ?? "";
+        const next = section.paragraphs[index + 1];
+        if (name.length < 70 && !/[.!?]$/.test(name) && next) {
+          materials.push({ name, text: next });
+          index += 1;
+        } else {
+          materials.push({ name: "", text: name });
+        }
+      }
+    } else {
+      story.push(...section.paragraphs.map((line) => line.replace(/\.(?=[A-Z])/g, ". ")));
+    }
+  }
+  return { story, details, materials };
+}
+
 export const loader = withStorefrontRateLimit(
   async ({ context, params, url }: Route.LoaderArgs) => {
     const handle = params.handle;
@@ -178,18 +258,38 @@ export const loader = withStorefrontRateLimit(
 
     if (!data?.product) throw new Response("Not Found", { status: 404 });
 
+    const current = data.product;
+    const others = data.products.nodes.filter((item) => item.handle !== current.handle);
+    // Complete the look: pieces of other kinds first, so they pair with this one.
+    const ordered = [
+      ...others.filter((item) => item.productType !== current.productType),
+      ...others.filter((item) => item.productType === current.productType),
+    ];
+    const relatedProducts: LuxePiece[] = ordered.slice(0, 4).map((node) => ({
+      handle: node.handle,
+      title: node.title,
+      images: node.images.nodes.map((image) => ({ url: image.url, altText: image.altText ?? null })),
+      price: {
+        amount: node.priceRange.minVariantPrice.amount,
+        currencyCode: node.priceRange.minVariantPrice.currencyCode,
+      },
+      variantId: node.selectedOrFirstAvailableVariant?.id ?? null,
+      available: Boolean(
+        node.availableForSale && node.selectedOrFirstAvailableVariant?.availableForSale,
+      ),
+    }));
+
     return {
-      product: data.product,
-      relatedProducts: data.products.nodes
-        .filter((product) => product.handle !== data.product?.handle)
-        .slice(0, 4),
+      product: current,
+      story: parseDescription(current.descriptionHtml),
+      relatedProducts,
     };
   },
 );
 
 type ProductData = Route.ComponentProps["loaderData"]["product"];
 type ProductVariant = NonNullable<ProductData["selectedOrFirstAvailableVariant"]>;
-type RelatedProduct = Route.ComponentProps["loaderData"]["relatedProducts"][number];
+type Story = Route.ComponentProps["loaderData"]["story"];
 
 type ProductImage = {
   id?: string | null;
@@ -298,68 +398,70 @@ function ProductGallery({
 }) {
   const images = useGalleryImages(product, selectedVariant);
   const primaryImageUrl = images[0]?.url;
-  const [activeIndex, setActiveIndex] = useState(0);
-
-  useEffect(() => setActiveIndex(0), [primaryImageUrl]);
+  const [active, setActive] = useState(0);
+  useEffect(() => setActive(0), [primaryImageUrl]);
+  const current = images[Math.min(active, images.length - 1)];
+  if (!current) return <div className="pdp-gallery" />;
 
   return (
-    <div data-testid="product-gallery">
-      <div
-        role="region"
-        aria-roledescription="carousel"
-        aria-label={product.title}
-        className="relative grid"
-      >
-        <div
-          data-product-gallery-track
-          className="flex snap-x snap-mandatory overflow-x-auto md:grid md:grid-cols-2 md:overflow-visible"
-          style={{ scrollbarWidth: "none" }}
-          tabIndex={0}
-          onScroll={(event) => {
-            const track = event.currentTarget;
-            if (track.clientWidth > 0) {
-              setActiveIndex(Math.round(track.scrollLeft / track.clientWidth));
-            }
-          }}
-        >
-          {images.map((image, index) => (
-            <div
-              key={image.url}
-              role="group"
-              aria-roledescription="slide"
-              aria-label={`Slide ${index + 1} of ${images.length}`}
-              className="w-full shrink-0 snap-center contain-paint md:w-auto md:shrink"
-            >
-              <div className="bg-surface-secondary aspect-square overflow-hidden" data-zoom data-cursor="Zoom">
-                <img
-                  src={image.url}
-                  alt={image.altText ?? product.title}
-                  width={image.width ?? undefined}
-                  height={image.height ?? undefined}
-                  className="h-full w-full object-cover"
-                  loading={index === 0 ? "eager" : "lazy"}
-                  fetchPriority={index === 0 ? "high" : "auto"}
-                  data-testid={index === 0 ? "product-gallery-image" : undefined}
-                />
-              </div>
-            </div>
-          ))}
-        </div>
+    <div className="pdp-gallery" data-testid="product-gallery">
+      <div className="pdp-stage" data-zoom data-cursor="Zoom">
+        <img
+          key={current.url}
+          src={`${current.url}${current.url.includes("?") ? "&" : "?"}width=1600`}
+          alt={current.altText ?? product.title}
+          width={1600}
+          height={2000}
+          className="pdp-main"
+          loading="eager"
+          fetchPriority="high"
+          data-testid="product-gallery-image"
+        />
         {images.length > 1 ? (
-          <div className="absolute inset-x-0 bottom-4 z-10 flex items-center justify-center gap-3 md:hidden">
-            <div
-              data-slideshow-dots
-              role="group"
-              aria-label="Slideshow pagination"
-              className="flex items-center justify-center gap-2"
+          <div className="pdp-arrows">
+            <button
+              type="button"
+              aria-label="Previous photograph"
+              onClick={() => setActive((active - 1 + images.length) % images.length)}
             >
-              {images.map((image, index) => (
-                <span key={image.url} className={galleryDotClass(index === activeIndex)} />
-              ))}
-            </div>
+              ←
+            </button>
+            <span className="caps">
+              {active + 1} / {images.length}
+            </span>
+            <button
+              type="button"
+              aria-label="Next photograph"
+              onClick={() => setActive((active + 1) % images.length)}
+            >
+              →
+            </button>
           </div>
         ) : null}
       </div>
+      {images.length > 1 ? (
+        <ul role="list" className="pdp-thumbs" aria-label="Photographs">
+          {images.map((image, index) => (
+            <li key={image.url}>
+              <button
+                type="button"
+                className="pdp-thumb"
+                aria-label={`Show photograph ${index + 1}`}
+                aria-current={index === active}
+                onClick={() => setActive(index)}
+              >
+                <img
+                  src={`${image.url}${image.url.includes("?") ? "&" : "?"}width=240`}
+                  alt=""
+                  width={240}
+                  height={300}
+                  loading="lazy"
+                />
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </div>
   );
 }
@@ -695,31 +797,41 @@ function AddToCart({
 
 function ProductInfo({
   product,
+  story,
   selectedVariant,
 }: {
   product: ProductData;
+  story: Story;
   selectedVariant: ProductVariant | null;
 }) {
   const [quantity, setQuantity] = useState(1);
+  const lead = story.story[0] ?? leadSentence(product.description);
+  const mainMaterial = story.materials.find((material) => material.name)?.name;
 
   return (
-    <div className="flex flex-col gap-6 md:sticky md:top-8 md:self-start">
-      <div className="pt-4 md:pt-8">
-
-        <h1 className="font-heading text-on-surface text-[length:var(--step-h)] leading-[1.05] tracking-[-0.02em]">{product.title}</h1>
-        <PriceBlock product={product} selectedVariant={selectedVariant} />
-        <InventoryHint selectedVariant={selectedVariant} />
-      </div>
-
+    <div className="pdp-info">
+      <nav aria-label="Breadcrumb" className="pdp-crumbs caps">
+        <Link to="/">Ellavoir</Link>
+        <span aria-hidden="true">◆</span>
+        {product.productType ? (
+          <Link to={`/collections/${product.productType.toLowerCase()}`}>{product.productType}</Link>
+        ) : (
+          <Link to="/collections/all">The collection</Link>
+        )}
+      </nav>
+      <h1 className="pdp-title">{product.title}</h1>
+      <PriceBlock product={product} selectedVariant={selectedVariant} />
+      <InventoryHint selectedVariant={selectedVariant} />
       <span className="sr-only" aria-live="polite" id="inventory-status" />
 
-      {product.description ? (
-        <p className="font-heading text-on-surface text-[1.35rem] leading-snug italic">
-          {leadSentence(product.description)}
+      {lead ? <p className="pdp-lead">{lead}</p> : null}
+      {mainMaterial ? (
+        <p className="pdp-material">
+          <span className="caps">Made in</span> {mainMaterial}
         </p>
       ) : null}
 
-      <div data-product-form>
+      <div data-product-form className="pdp-form">
         <span className="sr-only" aria-live="polite" data-add-to-cart-status />
         <VariantOptions product={product} />
         <AddToCart
@@ -737,73 +849,128 @@ function ProductInfo({
       </ul>
       <PaymentMarks />
 
-      <h2 className="sr-only">Product details</h2>
-      <details className="group border-border border-t border-b" name="product-details" open>
-        <summary className="marker-hidden text-on-surface hover:text-on-surface-secondary flex cursor-pointer items-center justify-between px-1 py-4 text-sm font-medium">
-          <span className="text-sm font-medium">Description</span>
-          <span
-            className="ms-4 size-4 shrink-0 group-open:rotate-180 motion-safe:transition-transform motion-safe:duration-200"
-            aria-hidden="true"
-          >
-            <img src="/icons/icon-chevron-down.svg" alt="" className="size-4" />
-          </span>
-        </summary>
-        <div className="richtext text-on-surface-secondary px-1 pb-4 text-sm">
-          {product.descriptionHtml ? (
-            <div dangerouslySetInnerHTML={{ __html: product.descriptionHtml }} />
-          ) : (
-            <p>{product.description}</p>
-          )}
-        </div>
-      </details>
+      <div className="pdp-accordions">
+        {story.story.length > 1 ? (
+          <details name="pdp" open>
+            <summary>
+              The story <span className="faq-plus" aria-hidden="true" />
+            </summary>
+            {story.story.slice(1).map((line) => (
+              <p key={line}>{line}</p>
+            ))}
+          </details>
+        ) : null}
+        {story.details.length ? (
+          <details name="pdp">
+            <summary>
+              Details <span className="faq-plus" aria-hidden="true" />
+            </summary>
+            <dl className="pdp-specs">
+              {story.details.map(([label, value]) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </details>
+        ) : null}
+        {story.materials.length ? (
+          <details name="pdp">
+            <summary>
+              Materials <span className="faq-plus" aria-hidden="true" />
+            </summary>
+            {story.materials.map((material) => (
+              <div key={material.name + material.text} className="pdp-material-block">
+                {material.name ? <h3 className="pdp-material-name">{material.name}</h3> : null}
+                <p>{material.text}</p>
+              </div>
+            ))}
+          </details>
+        ) : null}
+        <details name="pdp">
+          <summary>
+            Shipping & returns <span className="faq-plus" aria-hidden="true" />
+          </summary>
+          <p>
+            Every order ships with tracking and arrives in 5–10 business days. Shipping is free on
+            orders of $50 or more, and a flat $8.99 below.
+          </p>
+          <p>
+            For returns, see our <Link to="/policies/refund-policy">returns policy</Link> or write
+            to <a href="mailto:hello@ellavoir.com">hello@ellavoir.com</a>.
+          </p>
+        </details>
+        <details name="pdp">
+          <summary>
+            Care <span className="faq-plus" aria-hidden="true" />
+          </summary>
+          <p>
+            Put your jewelry on last and take it off first. Keep it away from perfume, lotion,
+            chlorine and the shower, wipe it with a soft dry cloth, and store each piece on its own.
+          </p>
+        </details>
+      </div>
     </div>
   );
 }
 
-function ProductPageContent({ product }: { product: ProductData }) {
+function ProductPageContent({ product, story }: { product: ProductData; story: Story }) {
   const { selectedVariant } = useProductForm();
-
   return (
-    <section className="max-w-page px-margin mx-auto w-full pb-4">
-      <div className="product-grid mb-16 grid grid-cols-1 gap-6 md:gap-12">
-        <ProductGallery product={product} selectedVariant={selectedVariant} />
-        <ProductInfo product={product} selectedVariant={selectedVariant} />
+    <section className="pdp">
+      <ProductGallery product={product} selectedVariant={selectedVariant} />
+      <ProductInfo product={product} story={story} selectedVariant={selectedVariant} />
+    </section>
+  );
+}
+
+function Reviews({ title }: { title: string }) {
+  const subject = encodeURIComponent(`My review of the ${title}`);
+  const body = encodeURIComponent(
+    `Order number:\nRating (1 to 5):\nHow I wear it:\n\n(You are welcome to attach a photograph.)`,
+  );
+  return (
+    <section aria-labelledby="reviews-title" className="pdp-reviews" data-reveal>
+      <div className="pdp-reviews-head">
+        <p className="caps text-accent">In her words</p>
+        <h2 id="reviews-title">Reviews</h2>
+      </div>
+      <div className="pdp-reviews-empty">
+        <p className="pdp-reviews-lead">
+          This piece is new to the house and has no reviews yet.
+        </p>
+        <p>
+          If it is yours, tell us how you wear it. Reviews come only from clients who ordered, and
+          appear here once read by our team.
+        </p>
+        <a className="btn btn-tone" href={`mailto:hello@ellavoir.com?subject=${subject}&body=${body}`}>
+          Write a review
+        </a>
       </div>
     </section>
   );
 }
 
-function RelatedProducts({ products }: { products: RelatedProduct[] }) {
+function CompleteTheLook({ products }: { products: LuxePiece[] }) {
   if (products.length === 0) return null;
-
   return (
-    <section className="py-4" aria-labelledby="related-products-heading">
-      <div className="border-border border-t pt-12">
-        <h2
-          id="related-products-heading"
-          className="type-heading-xl max-w-page px-margin mx-auto mb-8"
-        >
-          More products
-        </h2>
-        <div className="max-w-page px-margin mx-auto contain-paint">
-          <ul
-            role="list"
-            className="grid grid-cols-1 gap-x-1 gap-y-10 md:grid-cols-2 lg:grid-cols-4"
-          >
-            {products.map((product) => (
-              <li key={product.handle}>
-                <ProductCard product={product} context="recommendation" />
-              </li>
-            ))}
-          </ul>
-        </div>
+    <section aria-labelledby="look-title" className="pdp-look">
+      <div className="section-head">
+        <p className="caps text-accent">Wear it with</p>
+        <h2 id="look-title">Complete the look</h2>
+      </div>
+      <div className="luxe-grid">
+        {products.map((piece, index) => (
+          <LuxeCard key={piece.handle} piece={piece} index={index} />
+        ))}
       </div>
     </section>
   );
 }
 
 export default function ProductRoute({ loaderData }: Route.ComponentProps) {
-  const { product, relatedProducts } = loaderData;
+  const { product, story, relatedProducts } = loaderData;
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -829,9 +996,10 @@ export default function ProductRoute({ loaderData }: Route.ComponentProps) {
       <ProductViewedTracker product={product} />
       <main className="flex-1" id="main-content" tabIndex={-1}>
         <ProductView product={product} context="page" className="block">
-          <ProductPageContent product={product} />
+          <ProductPageContent product={product} story={story} />
         </ProductView>
-        <RelatedProducts products={relatedProducts} />
+        <Reviews title={product.title} />
+        <CompleteTheLook products={relatedProducts} />
       </main>
     </ProductProvider>
   );

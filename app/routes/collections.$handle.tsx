@@ -1,5 +1,5 @@
 import { AnalyticsEvent, gql, withStorefrontRateLimit } from "@shopify/hydrogen";
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 
 import { LuxeCard, type LuxePiece } from "~/components/LuxeCard";
@@ -130,6 +130,11 @@ export default function CollectionPage({ loaderData }: Route.ComponentProps) {
   const { collection, pieces, sort } = loaderData;
   const navigate = useNavigate();
   const intro = INTROS[collection.handle] ?? collection.description;
+  // The worn photograph of the two most loved pieces sets the scene.
+  const heroImages = pieces
+    .slice(0, 2)
+    .map((piece) => piece.images[piece.images.length - 1]?.url)
+    .filter((url): url is string => Boolean(url));
 
   useEffect(() => {
     window.Shopify?.analytics?.publish(AnalyticsEvent.COLLECTION_VIEWED, {
@@ -139,10 +144,30 @@ export default function CollectionPage({ loaderData }: Route.ComponentProps) {
 
   return (
     <main id="main-content" tabIndex={-1} className="collection-page flex-1">
-      <header className="collection-hero" data-reveal>
-        <p className="caps text-accent">The collection</p>
-        <h1 className="collection-title">{collection.handle === "all" ? "Every piece" : collection.title}</h1>
-        {intro ? <p className="collection-intro">{intro}</p> : null}
+      <header className="collection-hero">
+        <div className="collection-copy" data-reveal>
+          <p className="caps text-accent">
+            The collection <span aria-hidden="true">◆</span> {pieces.length}{" "}
+            {pieces.length === 1 ? "piece" : "pieces"}
+          </p>
+          <h1 className="collection-title">
+            {collection.handle === "all" ? "Every piece" : collection.title}
+          </h1>
+          {intro ? <p className="collection-intro">{intro}</p> : null}
+        </div>
+        {heroImages.length ? (
+          <div className="collection-visual" aria-hidden="true">
+            {heroImages.map((url, index) => (
+              <figure key={url} className={index === 0 ? "cv-main" : "cv-inset"} data-reveal-self>
+                <img
+                  src={`${url}${url.includes("?") ? "&" : "?"}width=${index === 0 ? 1200 : 600}`}
+                  alt=""
+                  loading={index === 0 ? "eager" : "lazy"}
+                />
+              </figure>
+            ))}
+          </div>
+        ) : null}
       </header>
 
       <div className="collection-bar">
@@ -155,7 +180,6 @@ export default function CollectionPage({ loaderData }: Route.ComponentProps) {
                 to={tab.to}
                 className="tab"
                 aria-current={current ? "page" : undefined}
-                aria-selected={current}
                 prefetch="intent"
               >
                 {tab.label}
@@ -163,31 +187,17 @@ export default function CollectionPage({ loaderData }: Route.ComponentProps) {
             );
           })}
         </nav>
-        <div className="collection-tools">
-          <span className="caps text-on-surface-secondary">
-            {pieces.length} {pieces.length === 1 ? "piece" : "pieces"}
-          </span>
-          <label className="sort">
-            <span className="sr-only">Sort by</span>
-            <select
-              value={sort}
-              onChange={(event) =>
-                navigate(
-                  event.currentTarget.value === "featured"
-                    ? `/collections/${collection.handle}`
-                    : `/collections/${collection.handle}?sort=${event.currentTarget.value}`,
-                  { preventScrollReset: true },
-                )
-              }
-            >
-              {(Object.keys(SORTS) as SortId[]).map((id) => (
-                <option key={id} value={id}>
-                  {SORTS[id].label}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
+        <SortMenu
+          value={sort}
+          onChange={(id) =>
+            navigate(
+              id === "featured"
+                ? `/collections/${collection.handle}`
+                : `/collections/${collection.handle}?sort=${id}`,
+              { preventScrollReset: true },
+            )
+          }
+        />
       </div>
 
       {pieces.length > 0 ? (
@@ -200,5 +210,57 @@ export default function CollectionPage({ loaderData }: Route.ComponentProps) {
         <p className="collection-empty">New pieces are on their way. Please visit again soon.</p>
       )}
     </main>
+  );
+}
+
+function SortMenu({ value, onChange }: { value: SortId; onChange: (id: SortId) => void }) {
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const ids = Object.keys(SORTS) as SortId[];
+
+  useEffect(() => {
+    if (!open) return;
+    const close = (event: Event) => {
+      if (event instanceof KeyboardEvent && event.key !== "Escape") return;
+      if (event instanceof PointerEvent && root.current?.contains(event.target as Node)) return;
+      setOpen(false);
+    };
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", close);
+    return () => {
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("keydown", close);
+    };
+  }, [open]);
+
+  return (
+    <div className="sort-menu" ref={root} data-open={open || undefined}>
+      <button
+        type="button"
+        className="sort-trigger"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        onClick={() => setOpen((state) => !state)}
+      >
+        <span className="text-on-surface-secondary">Sort</span> {SORTS[value].label}
+        <span className="sort-caret" aria-hidden="true" />
+      </button>
+      <ul role="listbox" aria-label="Sort by" className="sort-list">
+        {ids.map((id) => (
+          <li key={id} role="option" aria-selected={id === value}>
+            <button
+              type="button"
+              tabIndex={open ? 0 : -1}
+              onClick={() => {
+                setOpen(false);
+                if (id !== value) onChange(id);
+              }}
+            >
+              {SORTS[id].label}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
