@@ -3170,3 +3170,8 @@ body:has(.disc) .list-invite {
     animation: none;
   }
 }
+.footer-address {
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: rgb(216 199 168 / 0.8);
+}

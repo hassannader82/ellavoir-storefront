@@ -10,6 +10,31 @@ export type Policy = {
 
 export const POLICIES: Policy[] = [
   {
+    "handle": "contact-information",
+    "title": "Contact",
+    "intro": "An online jewelry house, answering every message with care.",
+    "highlights": [
+      { "figure": "1 day", "label": "Our reply, Monday to Friday", "icon": "clock" },
+      { "figure": "By email", "label": "hello@ellavoir.com", "icon": "mail" },
+      { "figure": "Delaware", "label": "Our US mailing address", "icon": "pin" }
+    ],
+    "sections": [
+      {
+        "heading": "Write to us",
+        "blocks": [
+          "Email hello@ellavoir.com and we will reply within 1 business day, Monday to Friday. Please include your order number if your message is about an order."
+        ]
+      },
+      {
+        "heading": "Mailing address",
+        "blocks": [
+          ["Ellavoir", "800 N King Street, Suite 304-1626", "Wilmington, DE 19801", "United States"],
+          "This address receives mail only; we are not able to receive visitors. For a return, please write to us first and we will send you the instructions."
+        ]
+      }
+    ]
+  },
+  {
     "handle": "shipping-policy",
     "title": "Shipping",
     "intro": "Tracked, and on its way within two business days.",

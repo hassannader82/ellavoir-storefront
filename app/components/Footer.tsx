@@ -58,6 +58,9 @@ export function Footer({ shopInfo }: { shopInfo: StorefrontShop }) {
             <li>
               <Link to="/policies/terms-of-service">Terms</Link>
             </li>
+            <li>
+              <Link to="/policies/contact-information">Contact</Link>
+            </li>
           </ul>
         </nav>
         <div>
@@ -72,7 +75,11 @@ export function Footer({ shopInfo }: { shopInfo: StorefrontShop }) {
             <li>
               <Link to="/gifts">The gift edit</Link>
             </li>
-            <li>Free tracked shipping over $50</li>
+            <li className="footer-address">
+              800 N King Street, Suite 304-1626
+              <br />
+              Wilmington, DE 19801, USA
+            </li>
           </ul>
         </div>
       </div>
