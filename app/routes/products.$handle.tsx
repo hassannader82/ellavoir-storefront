@@ -845,7 +845,7 @@ function ProductInfo({
       <ul role="list" className="product-promise">
         <li>Free tracked shipping on orders over $50</li>
         <li>Delivered in 5–10 business days</li>
-        <li>Tracked from our studio to your door</li>
+        <li>Tracked from dispatch to your door</li>
       </ul>
       <PaymentMarks />
 
