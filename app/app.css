@@ -1,5 +1,89 @@
 @import "tailwindcss";
 @import "./tokens.css";
+@import "@fontsource-variable/bodoni-moda";
+@import "@fontsource-variable/jost";
+
+/* ─── Ellavoir brand layer ───────────────────────────────────────────────
+ * Overrides the core tokens: ivory surfaces, ink-black interactive, champagne
+ * accent, Bodoni Moda display type over Jost, square corners. */
+@theme {
+  --color-surface: #faf8f4;
+  --color-surface-secondary: #f1ece3;
+  --color-on-surface: #0b0b0b;
+  --color-on-surface-secondary: #6e665b;
+  --color-border: #e4dccd;
+  --color-primary: #0b0b0b;
+  --color-interactive-text: #faf8f4;
+  --color-accent: #b8996a;
+  --color-champagne: #d8c7a8;
+  --color-espresso: #2a241d;
+  --color-sale: #8a2b1d;
+  --color-button-secondary: #ece5d8;
+
+  --radius-sm: 0;
+  --radius: 0;
+  --radius-lg: 0;
+  --radius-button: 0;
+  --radius-card: 0;
+  --radius-input: 0;
+
+  --font-body: "Jost Variable", system-ui, sans-serif;
+  --font-heading: "Bodoni Moda Variable", "Bodoni 72", Didot, Georgia, serif;
+}
+
+:root {
+  --type-heading-2xl-size: clamp(2.25rem, 1.4rem + 3.4vw, 4.5rem);
+  --type-heading-xl-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.625rem);
+  --type-heading-lg-size: 1.625rem;
+}
+
+.type-display,
+.type-heading-xl,
+.type-heading-lg {
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  font-optical-sizing: auto;
+}
+
+.type-overline,
+.eyebrow {
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+
+:where(.button-primary, .button-secondary, .button-outline, .button-surface) {
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+}
+
+.button-champagne {
+  background: var(--color-champagne);
+  color: var(--color-on-surface);
+}
+@media (hover: hover) {
+  .button-champagne:hover {
+    background: color-mix(in oklab, var(--color-champagne) 85%, black);
+  }
+}
+
+.rule-ornament {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  color: var(--color-accent);
+}
+.rule-ornament::before,
+.rule-ornament::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: currentColor;
+  opacity: 0.5;
+}
 
 /* App-only CSS the frozen core (tokens.css) does not own.
  *
@@ -8,8 +92,7 @@
  * It does NOT own the open/close MOTION or the body scroll lock — those are
  * app-owned and live here.
  *
- * Do NOT add web fonts or @theme font overrides here: the core tokens lock the
- * example typography to system-ui.
+ * Brand fonts are self-hosted from @fontsource (bundled by Vite).
  */
 
 /* Drawer slide-in animation.
@@ -84,4 +167,25 @@
 body:has(.drawer-right[open]),
 body:has(.drawer-left[open]) {
   overflow: hidden;
+}
+
+/* Shopify policy HTML */
+.policy-body {
+  line-height: 1.75;
+}
+.policy-body :where(p, ul, ol) {
+  margin-block: 1em;
+}
+.policy-body :where(h1, h2, h3) {
+  font-family: var(--font-heading);
+  color: var(--color-on-surface);
+  font-size: 1.35rem;
+  margin-block: 1.6em 0.6em;
+}
+.policy-body ul {
+  list-style: disc;
+  padding-inline-start: 1.25rem;
+}
+.policy-body a {
+  text-decoration: underline;
 }

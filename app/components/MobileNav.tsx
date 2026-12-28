@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 
+import { NAV_LINKS } from "~/lib/nav";
 import { closeMobileNavDrawer, MOBILE_NAV_DRAWER_ID, openDialogFallback } from "~/lib/cart-drawer";
 
 export function MobileNav() {
@@ -18,7 +19,7 @@ export function MobileNav() {
             id="mobile-nav-title"
             aria-live="polite"
           >
-            Mobile navigation
+            Menu
           </span>
           <button
             type="button"
@@ -34,15 +35,17 @@ export function MobileNav() {
         <div className="flex-1 overflow-y-auto p-4">
           <nav aria-label="Mobile navigation">
             <ul role="list" className="flex flex-col">
-              <li>
-                <Link
-                  to="/collections"
-                  className="min-h-touch-target text-on-surface flex items-center rounded-sm text-xl font-normal no-underline hover:opacity-70 motion-safe:transition-opacity"
-                  onClick={() => closeMobileNavDrawer()}
-                >
-                  Collections
-                </Link>
-              </li>
+              {NAV_LINKS.map((item) => (
+                <li key={item.to} className="border-border border-b">
+                  <Link
+                    to={item.to}
+                    className="font-heading text-on-surface flex min-h-14 items-center text-2xl font-normal no-underline hover:opacity-70 motion-safe:transition-opacity"
+                    onClick={() => closeMobileNavDrawer()}
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </nav>
         </div>
