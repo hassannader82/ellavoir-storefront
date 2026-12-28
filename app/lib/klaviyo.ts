@@ -4,7 +4,7 @@
  */
 export const KLAVIYO_SITE_ID = "SQbR5K";
 /** The Klaviyo list that holds The Ellavoir List. Fill in from Lists & segments → list settings. */
-export const KLAVIYO_LIST_ID = "";
+export const KLAVIYO_LIST_ID = "VFJNU4";
 
 const REVISION = "2025-01-15";
 
