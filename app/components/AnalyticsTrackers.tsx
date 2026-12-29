@@ -84,6 +84,11 @@ export function MetaCartTracker() {
 
   useEffect(() => {
     if (loading) return;
+    // Optimistic lines arrive without product details or price; wait for the
+    // confirmed line so the quantity change is counted once it can be sent.
+    if (lines.some((line) => !line.merchandise?.product?.id || !line.cost?.amountPerQuantity)) {
+      return;
+    }
     const current = new Map<string, number>();
     for (const line of lines) {
       const id = line.merchandise?.id;
@@ -101,7 +106,6 @@ export function MetaCartTracker() {
       if (!variantId || !productId || !price) continue;
       const added = (current.get(variantId) ?? 0) - (before.get(variantId) ?? 0);
       if (added <= 0) continue;
-      before.set(variantId, current.get(variantId) ?? 0);
       trackMeta("AddToCart", {
         content_ids: [catalogContentId(productId, variantId)],
         content_type: "product",
