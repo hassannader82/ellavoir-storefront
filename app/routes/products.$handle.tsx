@@ -1,3 +1,4 @@
+import { catalogContentId, trackMeta } from "~/lib/meta-pixel";
 import {
   AnalyticsEvent,
   buildProductSelectionSearchParams,
@@ -305,6 +306,15 @@ function ProductViewedTracker({ product }: { product: ProductData }) {
           sku: selectedVariant?.sku,
         },
       ],
+    });
+    const price = selectedVariant?.price ?? product.priceRange.minVariantPrice;
+    const contentId = catalogContentId(product.id, selectedVariant?.id);
+    trackMeta("ViewContent", {
+      content_ids: [contentId],
+      content_type: "product",
+      content_name: product.title,
+      value: Number(price.amount),
+      currency: price.currencyCode,
     });
   }, [product]);
 

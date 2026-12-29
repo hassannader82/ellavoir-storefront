@@ -21,6 +21,12 @@ export default async function handleRequest(
       storeDomain: shouldUseMockShop(env) ? getMockShopDomain(env) : getStoreDomain(env),
       checkoutDomain: env.PUBLIC_CHECKOUT_DOMAIN,
     },
+    // Meta Pixel (Ellavoir portfolio); merged with Shopify's defaults.
+    directives: {
+      scriptSrc: ["https://connect.facebook.net"],
+      connectSrc: ["https://*.facebook.com", "https://connect.facebook.net"],
+      imgSrc: ["https://www.facebook.com"],
+    },
   });
 
   const body = await renderToReadableStream(

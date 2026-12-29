@@ -18,7 +18,11 @@ import {
   useRouteLoaderData,
 } from "react-router";
 
-import { CartAnalyticsTracker, PageViewedTracker } from "~/components/AnalyticsTrackers";
+import {
+  CartAnalyticsTracker,
+  MetaCartTracker,
+  PageViewedTracker,
+} from "~/components/AnalyticsTrackers";
 import { AnnouncementBar } from "~/components/AnnouncementBar";
 import { CartDrawer } from "~/components/CartDrawer";
 import { Footer } from "~/components/Footer";
@@ -30,6 +34,7 @@ import { SearchDrawer } from "~/components/SearchDrawer";
 import { CartProvider } from "~/lib/cart";
 import { cartHandlers } from "~/lib/cart-handlers";
 import { useNonce } from "~/lib/csp";
+import { META_PIXEL_SCRIPT } from "~/lib/meta-pixel";
 import { createRequestCustomerAccount, customerAccountContext } from "~/lib/customer-account";
 import { envContext } from "~/lib/env";
 import { predictiveSearchHandlers } from "~/lib/predictive-search-handlers";
@@ -129,6 +134,7 @@ export function Layout({ children }: { children: ReactNode }) {
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
+        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: META_PIXEL_SCRIPT }} />
         {rootData ? (
           <ShopifyScripts
             nonce={nonce}
@@ -173,6 +179,7 @@ export default function App({ loaderData }: Route.ComponentProps) {
       <CartProvider initialData={cartRoute?.cartData}>
         <PageViewedTracker />
         <CartAnalyticsTracker />
+        <MetaCartTracker />
         <Intro />
         <AnnouncementBar />
         <Header shopInfo={loaderData.shopInfo} />
