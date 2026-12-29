@@ -64,7 +64,7 @@ export default function Gifts({ loaderData }: Route.ComponentProps) {
   const [params] = useSearchParams();
   const tier = TIERS.find((item) => item.id === params.get("price")) ?? TIERS[0];
   const shown = pieces.filter((piece) => tier.test(Number(piece.price.amount)));
-  const cover = pieces.find((piece) => piece.handle.startsWith("celestial")) ?? pieces[0];
+  const cover = pieces.find((piece) => piece.handle === "starlight-pearl-necklace") ?? pieces[0];
   const coverUrl = cover?.images[cover.images.length - 1]?.url;
 
   return (
