@@ -790,7 +790,7 @@ function ProductInfo({
 
       <ul role="list" className="product-promise">
         <li>Free tracked shipping on orders over $50</li>
-        <li>Delivered in 5–10 business days</li>
+        <li>Delivered worldwide, duties included</li>
         <li>Tracked from dispatch to your door</li>
       </ul>
       <PaymentMarks />
@@ -839,7 +839,7 @@ function ProductInfo({
             Shipping & returns <span className="faq-plus" aria-hidden="true" />
           </summary>
           <p>
-            Every order ships with tracking and arrives in 5–10 business days. Shipping is free on
+            Every order ships with tracking to more than 100 countries, duties included, and arrives in 3–12 business days depending on where you are. Shipping is free on
             orders of $50 or more, and a flat $8.99 below.
           </p>
           <p>

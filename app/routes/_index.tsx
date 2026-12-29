@@ -212,7 +212,7 @@ function Hero({ pieces }: { pieces: Piece[] }) {
 function TrustStrip() {
   const items = [
     "Free tracked shipping over $50",
-    "Delivered in 5–10 business days",
+    "Delivered worldwide, duties included",
     "Packed in the Ellavoir box",
     "Secure checkout",
   ];
@@ -527,7 +527,7 @@ function DrawLock() {
 const PLEDGES = [
   {
     title: "Tracked to your door",
-    text: "Every parcel leaves with a tracking number and arrives in 5–10 business days, wherever you are.",
+    text: "Every parcel leaves with a tracking number and arrives in 3–12 business days, wherever you are, with duties included.",
     details: ["Free on orders over $50", "Flat $8.99 below $50", "Tracking sent by email"],
     art: <DrawRoute />,
   },
@@ -579,7 +579,7 @@ function PromiseSection() {
 const FAQ: [string, string][] = [
   [
     "How long does delivery take?",
-    "Each piece is prepared and dispatched within a few days, then travels with tracking. Most orders arrive within 5–10 business days, and the tracking number reaches you by email as soon as it ships.",
+    "Each piece is prepared and dispatched within a few days, then travels with tracking. Most orders arrive within 3–12 business days depending on destination, duties included, and the tracking number reaches you by email as soon as it ships.",
   ],
   [
     "Is shipping free?",

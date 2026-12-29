@@ -9,8 +9,8 @@ const ANNOUNCEMENTS: Announcement[] = [
   {
     content: (
       <>
-        Free tracked shipping on orders over $50
-        <span className="hidden sm:inline"> · Delivered in 5–10 business days</span>
+        Free worldwide tracked shipping over $50
+        <span className="hidden sm:inline"> · Duties included</span>
       </>
     ),
   },

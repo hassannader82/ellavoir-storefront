@@ -154,7 +154,7 @@ export default function Discover({ loaderData }: Route.ComponentProps) {
             <NotifyForm title={product.title} variantId={variant.id} />
           ) : null}
           <ul role="list" className="disc-assure">
-            <li>Delivered in 5–10 business days</li>
+            <li>Delivered worldwide, duties included</li>
             <li>30-day returns</li>
             <li>6-month guarantee</li>
           </ul>
@@ -209,7 +209,7 @@ export default function Discover({ loaderData }: Route.ComponentProps) {
         <dl className="disc-promise-grid">
           <div>
             <dt>Tracked delivery</dt>
-            <dd>Dispatched within 2 business days and delivered in 5–10, with tracking all the way.</dd>
+            <dd>Delivered in 3–12 business days depending on destination, with tracking all the way and duties included.</dd>
           </div>
           <div>
             <dt>30-day returns</dt>

@@ -37,7 +37,7 @@ export const POLICIES: Policy[] = [
   {
     "handle": "shipping-policy",
     "title": "Shipping",
-    "intro": "Tracked, and on its way within two business days.",
+    "intro": "Tracked to more than 100 countries, with duties included.",
     "highlights": [
       {
         "figure": "Free",
@@ -45,13 +45,13 @@ export const POLICIES: Policy[] = [
         "icon": "gift"
       },
       {
-        "figure": "5–10",
-        "label": "Business days to your door",
+        "figure": "3–12",
+        "label": "Business days, by destination",
         "icon": "clock"
       },
       {
-        "figure": "Tracked",
-        "label": "Every parcel, from dispatch",
+        "figure": "Duties paid",
+        "label": "No customs fees on arrival",
         "icon": "pin"
       }
     ],
@@ -59,15 +59,19 @@ export const POLICIES: Policy[] = [
       {
         "heading": "Where we deliver",
         "blocks": [
-          "Ellavoir delivers to the United States. Every order travels with tracking from dispatch to your door."
+          "Ellavoir delivers to more than 100 countries, including the United States, Canada, the United Kingdom, Australia, Europe and the Gulf. If your country is listed at checkout, we deliver there. Every order travels with tracking from dispatch to your door.",
+          "Customs duties and import taxes are included in the price you pay, so nothing more is asked of you on delivery. For deliveries outside the United States and the United Kingdom, the carrier needs a phone number, which is why we ask for one at checkout."
         ]
       },
       {
         "heading": "Delivery time and cost",
         "blocks": [
           [
-            "Your order is prepared and dispatched within 2 business days.",
-            "Delivery then takes 5 to 10 business days.",
+            "United States, United Kingdom and Australia: 3 to 8 business days.",
+            "Canada: 4 to 8 business days.",
+            "Europe: 4 to 10 business days.",
+            "Rest of the world: 4 to 12 business days.",
+            "These times run from your order to your door, preparation included.",
             "Shipping is free on orders of $50 or more.",
             "Below $50, tracked shipping is a flat $8.99."
           ]
