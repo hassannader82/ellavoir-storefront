@@ -133,6 +133,7 @@ export function Layout({ children }: { children: ReactNode }) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="p:domain_verify" content="bad2c3dc6698ef033229d170245a890d" />
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: META_PIXEL_SCRIPT }} />
         {rootData ? (
