@@ -1,11 +1,20 @@
 import { Link } from "react-router";
 
 import { NAV_LINKS } from "~/lib/nav";
+import { SOCIAL_LINKS } from "~/lib/social";
 import type { StorefrontShop } from "~/lib/storefront-shop";
 
 import { EllavoirLogo } from "./EllavoirLogo";
+import { IconFacebook, IconInstagram, IconPinterest, IconTikTok } from "./Icons";
 import { ListForm } from "./EllavoirList";
 import { PaymentMarks } from "./PaymentMarks";
+
+const SOCIAL_ICONS = {
+  instagram: IconInstagram,
+  facebook: IconFacebook,
+  pinterest: IconPinterest,
+  tiktok: IconTikTok,
+};
 
 export function Footer({ shopInfo }: { shopInfo: StorefrontShop }) {
   const year = new Date().getFullYear();
@@ -15,6 +24,18 @@ export function Footer({ shopInfo }: { shopInfo: StorefrontShop }) {
       <div className="footer-crest" data-reveal>
         <EllavoirLogo className="text-surface h-[22px] w-auto md:h-[26px]" title={shopInfo.name} />
         <p className="footer-tagline font-heading">Ella, her. Voir, to see.</p>
+        <ul className="footer-social" role="list" aria-label="Ellavoir on social media">
+          {SOCIAL_LINKS.filter((s) => s.url).map((s) => {
+            const Icon = SOCIAL_ICONS[s.id];
+            return (
+              <li key={s.id}>
+                <a href={s.url!} target="_blank" rel="noopener noreferrer" aria-label={`Ellavoir on ${s.label}`}>
+                  <Icon />
+                </a>
+              </li>
+            );
+          })}
+        </ul>
       </div>
 
       <section className="footer-list" aria-labelledby="footer-list-title" data-reveal>
