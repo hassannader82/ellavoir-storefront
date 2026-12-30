@@ -1501,7 +1501,8 @@ body:has(.drawer-left[open]) {
 }
 .footer-social {
   display: flex;
-  gap: 0.75rem;
+  align-items: center;
+  gap: 0.5rem;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -1510,8 +1511,8 @@ body:has(.drawer-left[open]) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
   border-radius: 9999px;
   color: var(--color-accent, currentColor);
   transition: color 0.2s ease, background-color 0.2s ease;
