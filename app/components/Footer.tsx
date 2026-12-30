@@ -84,10 +84,14 @@ export function Footer({ shopInfo }: { shopInfo: StorefrontShop }) {
             <li>
               <Link to="/gifts">The gift edit</Link>
             </li>
-            <li className="footer-address">
-              800 N King Street, Suite 304-1626
-              <br />
-              Wilmington, DE 19801, USA
+            <li>
+              <address className="footer-address">
+                <span className="footer-address-label">Mailing address</span>
+                <span>800 N King Street</span>
+                <span>Suite 304-1626</span>
+                <span>Wilmington, DE 19801</span>
+                <span>United States</span>
+              </address>
             </li>
           </ul>
         </div>

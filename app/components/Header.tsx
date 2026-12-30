@@ -7,6 +7,7 @@ import { NAV_LINKS } from "~/lib/nav";
 import type { StorefrontShop } from "~/lib/storefront-shop";
 
 import { EllavoirLogo } from "./EllavoirLogo";
+import { IconBag, IconSearch } from "./Icons";
 
 import { MobileNav, MobileNavTrigger } from "./MobileNav";
 
@@ -95,15 +96,16 @@ export function Header({ shopInfo }: { shopInfo: StorefrontShop }) {
           <div className="-ms-2 xl:hidden" data-hamburger-wrapper>
             <MobileNavTrigger />
           </div>
-          <span className="ms-4 sm:hidden">
+          <span className="ms-1 sm:hidden">
             <Link
               to="/search"
-              className="nav-link"
+              className="header-icon-link"
+              aria-label="Search"
               aria-controls={SEARCH_DRAWER_ID}
               aria-haspopup="dialog"
               onClick={(event) => openDialogFromLinkClick(event, SEARCH_DRAWER_ID)}
             >
-              Search
+              <IconSearch className="size-[21px]" />
             </Link>
           </span>
           <nav aria-label="Main navigation" className="hidden items-center gap-9 xl:flex" data-desktop-nav>
@@ -150,9 +152,17 @@ export function Header({ shopInfo }: { shopInfo: StorefrontShop }) {
             data-testid="cart-trigger"
             onClick={(event) => openDialogFromLinkClick(event, CART_DRAWER_ID)}
           >
-            Bag
-            <span className="bag-count-text" key={totalQuantity}>
+            <span className="hidden sm:inline">Bag</span>
+            <span className="bag-count-text hidden sm:inline-block" key={totalQuantity}>
               {!loading && totalQuantity > 0 ? `(${displayCount(totalQuantity)})` : ""}
+            </span>
+            <span className="header-bag-icon sm:hidden" aria-hidden="true">
+              <IconBag className="size-[21px]" />
+              {!loading && totalQuantity > 0 ? (
+                <span className="header-bag-badge" key={totalQuantity}>
+                  {displayCount(totalQuantity)}
+                </span>
+              ) : null}
             </span>
           </Link>
           <span aria-live="polite" aria-atomic="true" className="sr-only">
