@@ -7,6 +7,7 @@ import { CartLineItem } from "~/components/CartDrawer";
 import { useCart } from "~/lib/cart";
 import { cartHandlers } from "~/lib/cart-handlers";
 import { formatPrice } from "~/lib/money";
+import { LocalPrice, LocalPriceNote } from "~/components/LocalPrice";
 import { storefrontClientContext } from "~/lib/storefront";
 import { formatPageTitle, getShopNameFromRootMatch } from "~/lib/storefront-shop";
 
@@ -60,10 +61,16 @@ export default function CartRoute() {
           <aside className="border-border h-fit rounded border p-4" aria-label="Cart summary">
             <div className="flex items-center justify-between">
               <span className="text-on-surface text-sm font-medium">Estimated total</span>
-              <span className="text-on-surface text-base font-medium">
-                {formatPrice(cart.cost.totalAmount)}
+              <span className="text-on-surface text-end text-base font-medium">
+                <span className="block">{formatPrice(cart.cost.totalAmount)}</span>
+                <LocalPrice
+                  amount={cart.cost.totalAmount.amount}
+                  currencyCode={cart.cost.totalAmount.currencyCode}
+                  className="block"
+                />
               </span>
             </div>
+            <LocalPriceNote variant="bag" />
             <p className="text-on-surface-secondary mt-3 text-xs">
               Taxes and shipping calculated at checkout
             </p>

@@ -41,6 +41,7 @@ import { predictiveSearchHandlers } from "~/lib/predictive-search-handlers";
 import { loadRootLayout } from "~/lib/root-layout";
 import { useReveal } from "~/lib/reveal";
 import { routeTemplates } from "~/lib/route-templates";
+import { resolveLocalCurrency } from "~/lib/local-currency";
 import { toRoutedRequest } from "~/lib/routed-request";
 import { createEphemeralSessionManager } from "~/lib/session";
 import { analyticsConsent, resolveShopIdentity } from "~/lib/shop";
@@ -109,16 +110,20 @@ export const middleware: Route.MiddlewareFunction[] = [
   },
 ];
 
-export const loader = withStorefrontRateLimit(async ({ context }: Route.LoaderArgs) => {
+export const loader = withStorefrontRateLimit(async ({ context, request }: Route.LoaderArgs) => {
   const env = context.get(envContext);
   const storefrontClient = context.get(storefrontClientContext);
-  const layout = await loadRootLayout(storefrontClient);
+  const [layout, localCurrency] = await Promise.all([
+    loadRootLayout(storefrontClient),
+    resolveLocalCurrency(request),
+  ]);
 
   return {
     shopInfo: layout.shopInfo,
     shopIdentity: resolveShopIdentity(env, layout.shopId),
     currency: layout.currency,
     locale: storefrontClient.locale,
+    localCurrency,
   };
 });
 

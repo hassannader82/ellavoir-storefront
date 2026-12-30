@@ -3251,3 +3251,19 @@ body:has(.disc) .list-invite {
   line-height: 1.45;
   color: var(--color-on-surface);
 }
+
+/* Approximate local-currency hint beside USD prices (visitors outside the US). */
+.local-price {
+  font-family: var(--font-body, inherit);
+  font-size: 0.85rem;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  color: var(--color-on-surface-secondary, #877a6c);
+  white-space: nowrap;
+}
+.local-price-note {
+  margin-top: 0.5rem;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: var(--color-on-surface-secondary, #877a6c);
+}

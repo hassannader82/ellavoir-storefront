@@ -4,6 +4,7 @@ import { Link } from "react-router";
 import { useCart, useCartForm } from "~/lib/cart";
 import { closeCartDrawer, configureOpenCartAction, CART_DRAWER_ID } from "~/lib/cart-drawer";
 import { formatPrice } from "~/lib/money";
+import { LocalPrice, LocalPriceNote } from "./LocalPrice";
 
 import { publishCartViewed } from "./AnalyticsTrackers";
 import { IconCheck, IconClose, IconLock } from "./Icons";
@@ -344,10 +345,12 @@ function CartFooter() {
           Subtotal
           {isPending ? <span aria-hidden="true"> (updating)</span> : null}
         </span>
-        <span className={`font-heading text-[1.6rem] ${isPending ? "opacity-60" : ""}`}>
-          {formatPrice(total)}
+        <span className={`text-end ${isPending ? "opacity-60" : ""}`}>
+          <span className="font-heading block text-[1.6rem]">{formatPrice(total)}</span>
+          <LocalPrice amount={total.amount} currencyCode={total.currencyCode} className="block" />
         </span>
       </div>
+      <LocalPriceNote variant="bag" />
       {cart.checkoutUrl ? (
         <a href={cart.checkoutUrl} className="btn btn-ink mt-4 w-full">
           <IconLock /> Checkout securely

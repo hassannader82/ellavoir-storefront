@@ -19,6 +19,7 @@ import { NotifyForm } from "~/components/EllavoirList";
 import { openCartDrawer } from "~/lib/cart-drawer";
 import { PaymentMarks } from "~/components/PaymentMarks";
 import { formatPrice, salePercent } from "~/lib/money";
+import { LocalPrice, LocalPriceNote } from "~/components/LocalPrice";
 import { ProductProvider, useProductForm } from "~/lib/product";
 import { storefrontClientContext } from "~/lib/storefront";
 import { formatPageTitle, getShopNameFromRootMatch } from "~/lib/storefront-shop";
@@ -453,7 +454,9 @@ function PriceBlock({
             {formatPrice(price)}
           </span>
         )}
+        <LocalPrice amount={price.amount} currencyCode={price.currencyCode} />
       </div>
+      <LocalPriceNote variant="product" />
     </div>
   );
 }
