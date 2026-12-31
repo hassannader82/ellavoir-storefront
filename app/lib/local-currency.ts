@@ -53,7 +53,9 @@ async function getRates(): Promise<Record<string, number> | null> {
 }
 
 export async function resolveLocalCurrency(request: Request): Promise<LocalCurrency | null> {
-  const country = (request.headers.get("oxygen-buyer-country") || "").toUpperCase();
+  // ?country=AE previews another country's hint (for checking the site from anywhere).
+  const override = new URL(request.url).searchParams.get("country") || "";
+  const country = (/^[a-zA-Z]{2}$/.test(override) ? override : request.headers.get("oxygen-buyer-country") || "").toUpperCase();
   const style = COUNTRY_CURRENCY[country];
   if (!style) return null;
   const rates = await getRates();
