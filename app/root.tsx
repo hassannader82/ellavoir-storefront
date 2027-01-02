@@ -58,6 +58,7 @@ export const links: Route.LinksFunction = () => [
   { rel: "icon", href: "/favicon.ico", sizes: "48x48" },
   { rel: "icon", href: "/favicon-512.png", type: "image/png" },
   { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+  { rel: "manifest", href: "/manifest.webmanifest" },
 ];
 
 export const middleware: Route.MiddlewareFunction[] = [
@@ -138,6 +139,8 @@ export function Layout({ children }: { children: ReactNode }) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content="#FAF8F4" />
+        <meta name="apple-mobile-web-app-title" content="Ellavoir" />
         <meta name="p:domain_verify" content="bad2c3dc6698ef033229d170245a890d" />
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: META_PIXEL_SCRIPT }} />
